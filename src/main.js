@@ -49,5 +49,20 @@ try {
 // PWA: solo en HTTPS (Vercel/GitHub Pages). En local no se registra para no
 // quedarnos con versiones antiguas en caché mientras desarrollamos.
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  // Busca versiones nuevas al abrir y al volver a la app; cuando hay una, recarga
+  // una sola vez para usarla (así los cambios publicados llegan al momento).
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloaded) return;
+    reloaded = true;
+    try { window.__game && window.__game.scene && window.__game.scene.save && window.__game.scene.save(true); } catch (_) { /* noop */ }
+    location.reload();
+  });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+      reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    }).catch(() => {});
+  });
 }

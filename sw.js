@@ -1,7 +1,8 @@
 // Service worker: red primero (siempre la última versión si hay conexión) y,
+// saltándose la caché HTTP de GitHub Pages (10 min) para que los cambios lleguen ya;
 // si no hay red, lo guardado en caché (se puede jugar sin conexión).
 // Sube VERSION al publicar cambios grandes.
-const VERSION = 'undia-v7';
+const VERSION = 'undia-v8';
 
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/favicon.png',
@@ -28,7 +29,7 @@ const SHELL = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(VERSION)
-      .then((cache) => Promise.all(SHELL.map((url) => cache.add(url).catch(() => null))))
+      .then((cache) => Promise.all(SHELL.map((url) => cache.add(new Request(url, { cache: 'reload' })).catch(() => null))))
       .then(() => self.skipWaiting()),
   );
 });
@@ -45,7 +46,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' })   // revalida siempre con el servidor (ETag → 304 rápido)
       .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
