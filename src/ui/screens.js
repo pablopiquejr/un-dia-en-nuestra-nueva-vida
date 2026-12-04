@@ -5,6 +5,7 @@ import { Font } from '../core/font.js';
 import { R, P, disc, oval } from '../art/pixels.js';
 import { PAL } from '../art/palette.js';
 import { panel } from '../systems/dialogue.js';
+import { getCharacterSprites } from '../art/characters.js';
 
 class Overlay {
   constructor(screen, input) {
@@ -243,5 +244,119 @@ export class PcOverlay extends Overlay {
     panel(ctx, x + w - 34, y + 4, 30, 15, true);
     Font.draw(ctx, '1º', x + w - 24, y + 7, PAL.gold);
     ctx.restore();
+  }
+}
+
+// ------------------------------------------------------------------ ESCAPADA AL SÚPER
+/** Transición de la compra: entran en La Gavia y vuelven cargando bolsas en el Focus. */
+export class SuperTripOverlay extends Overlay {
+  constructor(screen, input) {
+    super(screen, input);
+    this.length = 9;
+  }
+  update(dt) {
+    this.t += dt;
+    const p1 = this.input.p1;
+    if (this.t > 1.2 && (p1.take('a') || this.input.takeTap())) this.close();
+    if (this.t >= this.length) this.close();
+  }
+  frame() {
+    const s = this.screen;
+    const w = Math.min(s.w - 12, 320);
+    const h = Math.min(Math.round(w * 0.6), s.h - s.safe.top - s.safe.bottom - 40);
+    return { x: Math.round((s.w - w) / 2), y: Math.max(s.safe.top + 8, Math.round((s.h - h) / 2) - 8), w, h };
+  }
+  render(ctx) {
+    const s = this.screen;
+    ctx.fillStyle = '#16121c';
+    ctx.fillRect(0, 0, s.w, s.h);
+    const f = this.frame();
+    const t = this.t;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(f.x, f.y, f.w, f.h); ctx.clip();
+    const half = 4.4;
+    if (t < half) this.mall(ctx, f, t); else this.parking(ctx, f, t - half);
+    // fundido entre las dos escenas
+    const k = Math.max(0, 1 - Math.abs(t - half) / 0.35);
+    if (k > 0) { ctx.fillStyle = `rgba(16,12,22,${k})`; ctx.fillRect(f.x, f.y, f.w, f.h); }
+    ctx.restore();
+    R(ctx, f.x - 2, f.y - 2, f.w + 4, 2, '#4b3b5e'); R(ctx, f.x - 2, f.y + f.h, f.w + 4, 2, '#4b3b5e');
+    const cap = t < half ? 'De compras en La Gavia...' : '...y de vuelta, con el maletero del Focus lleno.';
+    Font.draw(ctx, cap, s.w / 2, f.y + f.h + 8, '#fff3c8', { align: 'center' });
+    if (t > 1.2) Font.draw(ctx, this.input.touchMode ? 'Toca para saltar' : 'A para saltar', s.w / 2, f.y + f.h + 20, '#8f80a3', { align: 'center' });
+  }
+
+  walkers(ctx, x, ground, t, dir, bags) {
+    const hs = getCharacterSprites('helen'), ps = getCharacterSprites('pablo');
+    const fr = Math.floor(t * 8) % 4;
+    ctx.drawImage(ps.walk[dir][fr], Math.round(x), ground - 34);
+    ctx.drawImage(hs.walk[dir][(fr + 2) % 4], Math.round(x + (dir === 'right' ? -16 : 16)), ground - 34);
+    if (bags) {
+      const sway = fr % 2;
+      for (const [bx, c] of [[x + 6, '#f3f1ec'], [x + 16, '#f6c453'], [x + (dir === 'right' ? -8 : 24), '#e8473b']]) {
+        R(ctx, Math.round(bx) - 1, ground - 18 + sway, 8, 9, PAL.ink);
+        R(ctx, Math.round(bx), ground - 17 + sway, 6, 7, c);
+        R(ctx, Math.round(bx) + 1, ground - 20 + sway, 4, 2, PAL.ink);
+        R(ctx, Math.round(bx) + 1, ground - 16 + sway, 2, 2, '#88c47f');
+      }
+    }
+  }
+
+  mall(ctx, f, t) {
+    const { x, y, w, h } = f;
+    const g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, '#73c2f0'); g.addColorStop(1, '#d8f2fd');
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    const ground = y + h - 16;
+    R(ctx, x, ground, w, 16, '#cfc8bc');
+    for (let k = x; k < x + w; k += 16) R(ctx, k, ground, 1, 16, '#b9b2a6');
+    // centro comercial
+    const bx = x + 20, bw = w - 40, by = y + 24;
+    R(ctx, bx, by, bw, ground - by, '#e8e2d6');
+    R(ctx, bx, by, bw, 6, '#c9c1b2');
+    R(ctx, bx, by + 6, bw, 26, '#3b5a8a');
+    Font.draw(ctx, 'LA GAVIA', x + w / 2, by + 9, '#ffffff', { align: 'center', scale: w >= 240 ? 2 : 1, shadow: '#1f2f4f' });
+    const dx = x + Math.round(w / 2) - 22;
+    R(ctx, dx - 2, ground - 40, 48, 40, '#5b5560');
+    R(ctx, dx, ground - 38, 44, 38, 'rgba(190,225,245,0.95)');
+    R(ctx, dx + 22, ground - 38, 1, 38, '#5b5560');
+    for (let k = bx + 6; k < bx + bw - 10; k += 22) if (Math.abs(k - dx) > 40) { R(ctx, k, ground - 34, 16, 20, '#bfe3f2'); R(ctx, k, ground - 34, 16, 1, '#ffffff'); }
+    // un árbol de Navidad en la entrada
+    const tx = dx + 60;
+    for (let i = 0; i < 4; i++) R(ctx, tx - 2 - i * 2, ground - 30 + i * 6, 4 + i * 4, 6, '#2f7a3d');
+    R(ctx, tx - 1, ground - 6, 2, 6, '#7a5638');
+    P(ctx, tx, ground - 33, PAL.gold); P(ctx, tx - 3, ground - 20, '#e0475b'); P(ctx, tx + 3, ground - 14, PAL.gold);
+    // los dos entran andando
+    const k = Math.min(1, t / 3.4);
+    const px = x + 18 + (dx + 14 - (x + 18)) * k;
+    if (t < 3.8) this.walkers(ctx, px, ground, t, 'right', false);
+  }
+
+  parking(ctx, f, t) {
+    const { x, y, w, h } = f;
+    R(ctx, x, y, w, h, '#8fd0f5');
+    const ground = y + h - 10;
+    R(ctx, x, y + Math.round(h * 0.45), w, h, '#6b6b74');
+    for (let k = x + 10; k < x + w; k += 46) R(ctx, k, y + Math.round(h * 0.45) + 6, 2, ground - y - Math.round(h * 0.45) - 6, '#e8e8ec');
+    // el Focus ST-Line azul oscuro, de lado, con el maletero abierto
+    const cx = x + Math.round(w * 0.22), cy = ground - 24;
+    R(ctx, cx - 1, cy + 5, 82, 15, PAL.ink);
+    R(ctx, cx, cy + 6, 80, 13, '#203a6b');
+    R(ctx, cx + 16, cy - 6, 44, 13, PAL.ink);
+    R(ctx, cx + 17, cy - 5, 42, 12, '#203a6b');
+    R(ctx, cx + 20, cy - 3, 17, 8, '#8fb4e8'); R(ctx, cx + 39, cy - 3, 17, 8, '#8fb4e8');
+    R(ctx, cx, cy + 12, 80, 1, '#36579a');
+    R(ctx, cx + 75, cy + 8, 4, 3, '#ff5a5a');
+    for (const wx of [cx + 14, cx + 62]) { R(ctx, wx - 7, cy + 15, 14, 9, PAL.ink); R(ctx, wx - 4, cy + 17, 8, 5, '#9aa0ab'); }
+    // portón del maletero abierto (atrás, a la derecha)
+    R(ctx, cx + 70, cy - 14, 4, 20, PAL.ink); R(ctx, cx + 71, cy - 13, 2, 18, '#203a6b');
+    const loaded = Math.max(0, Math.min(3, Math.floor((t - 2.2) / 0.5)));
+    const colors = ['#f3f1ec', '#f6c453', '#e8473b'];
+    for (let i = 0; i < loaded; i++) { R(ctx, cx + 60 + i * 4, cy + 1 - (i % 2) * 2, 6, 8, PAL.ink); R(ctx, cx + 61 + i * 4, cy + 2 - (i % 2) * 2, 4, 6, colors[i]); }
+    // vuelven con las bolsas hasta el coche
+    const k = Math.min(1, t / 2.2);
+    const px = x + w - 30 + (cx + 92 - (x + w - 30)) * k;
+    this.walkers(ctx, px, ground, t, 'left', loaded < 3);
+    if (loaded >= 3) Font.draw(ctx, '♥', cx + 70, cy - 26 + Math.round(Math.sin(t * 4) * 2), '#e0475b', { align: 'center' });
   }
 }

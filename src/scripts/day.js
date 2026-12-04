@@ -40,7 +40,7 @@ export async function runWakeUp(S, fromMontage = false) {
   S.control = false;
   S.brain.setMode('follow');
   S.kibuBrain.hide();
-  // De vez en cuando Pablo amanece con tiritas y moratones del partido de rugby (GDD 1.3)
+  // De vez en cuando Pablo amanece con moratones del partido de rugby (GDD 1.3)
   const rugby = Math.random() < 0.5;
   S.flag('rugby', rugby);
   S.pablo.setVariant(rugby ? 'rugby' : null);
@@ -79,7 +79,7 @@ export async function runWakeUp(S, fromMontage = false) {
   await S.fadeIn(0.3);
   if (rugby) {
     S.pablo.showEmote('sweat', 1.4);
-    await S.say('helen', '¿Y esa tirita? ¿Otra vez el rugby?');
+    await S.say('helen', '¿Y ese moratón? ¿Otra vez el rugby?');
     await S.say('pablo', 'El partido del sábado. Deberías ver cómo quedó el otro... bueno, mejor no.');
   }
   await S.say('pablo', 'Venga, vamos a desayunar.');

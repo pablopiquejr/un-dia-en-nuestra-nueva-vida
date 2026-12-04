@@ -12,7 +12,7 @@ const CLAUSES = [
   { text: 'La cama se repartirá exactamente al 50 %.', ok: false, note: 'Inaceptable. Sin más.' },
   { text: 'Los pendientes desparejados se considerarán patrimonio común.', ok: true },
   { text: 'Se limita La que se avecina a una vez por semana.', ok: false },
-  { text: 'Las tiritas tras el rugby correrán a cargo de Pablo.', ok: true },
+  { text: 'El hielo para los moratones del rugby correrá a cargo de Pablo.', ok: true },
   { text: 'El tráfico de la M-30 será responsabilidad de Helen.', ok: false },
   { text: 'Helen podrá llamar «friki» a Pablo sin previo aviso.', ok: true },
   { text: 'Pablo elegirá siempre la película del cine.', ok: false },

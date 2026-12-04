@@ -214,7 +214,7 @@ async function frontDoor(S) {
     await S.say('pablo', 'A estas horas no salimos, cosita: hoy toca noche en casa.');
     return;
   }
-  const c = await S.choose('pablo', '¿Bajamos un momento al súper de la esquina?', ['¡Vamos!', 'Mejor luego']);
+  const c = await S.choose('pablo', '¿Vamos un momento a hacer la compra a La Gavia?', ['¡Vamos!', 'Mejor luego']);
   if (c !== 0) return;
   S.follow = false;
 
@@ -245,8 +245,13 @@ async function frontDoor(S) {
   S.world.setDoor(false);
   S.sfx('door');
   await S.fadeOut(0.5);
+  // transición: La Gavia, la compra y el maletero del Focus lleno
+  const trip = S.openOverlay('super');
+  await S.fadeIn(0.3);
+  await S.director.guard(trip.done);
+  await S.fadeOut(0.3);
+  S.overlay = null;
   S.advance(60);
-  await S.title('Un rato después, de vuelta del súper...', null, 1.6);
 
   // Vuelven a entrar: queja del tráfico de Madrid (evento recurrente)
   S.helen.place(266, 360, 'left');

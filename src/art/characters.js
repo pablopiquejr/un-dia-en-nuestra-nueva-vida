@@ -177,11 +177,11 @@ export const CHARACTER_DEFS = {
     },
     side: { torso: [7, 15, 8, 10], ax: 10, aw: 2, ay: 16, sleeve: 3, alen: 9, lx: 8, lw: 4, ly: 25 },
     sitDrop: 4,
-    // Variante «tras el partido de rugby» (GDD 1.3): tirita en la frente y un moratón.
+    // Variante «tras el partido de rugby» (GDD 1.3): moratones en la frente y en la mejilla.
     variants: {
       rugby: {
-        down: [[8, 6, '#f0d5a8'], [9, 6, '#d9a877'], [10, 6, '#f0d5a8'], [3, 10, '#b896c4'], [4, 10, '#9a73a8']],
-        left: [[3, 6, '#f0d5a8'], [4, 6, '#d9a877'], [5, 6, '#f0d5a8'], [5, 10, '#9a73a8'], [6, 10, '#b896c4']],
+        down: [[8, 6, '#c9a0cf'], [9, 6, '#9a73a8'], [10, 6, '#b896c4'], [9, 5, '#d9b5c9'], [3, 10, '#b896c4'], [4, 10, '#9a73a8'], [4, 9, '#c9a0cf']],
+        left: [[3, 6, '#c9a0cf'], [4, 6, '#9a73a8'], [5, 6, '#b896c4'], [5, 10, '#9a73a8'], [6, 10, '#b896c4'], [6, 9, '#c9a0cf']],
       },
     },
     detailsFront(ctx, d, bob) {
@@ -388,7 +388,7 @@ function paintHairBack(ctx, def, dy) {
   paint(ctx, def.head.backDown, { ...def.colors, '.': null }, 0, def.head.backDownY + dy);
 }
 
-/** Detalles de una variante (p. ej. tirita y moratón tras el rugby), relativos a la cabeza. */
+/** Detalles de una variante (p. ej. moratones tras el rugby), relativos a la cabeza. */
 function paintVariant(ctx, def, variant, view, dy) {
   const v = variant && def.variants && def.variants[variant];
   const marks = v && v[view];

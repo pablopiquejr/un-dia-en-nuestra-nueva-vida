@@ -146,16 +146,16 @@ export async function movieNight(S, pabloAsks) {
 
 async function rugbyTalk(S) {
   if (S.flag('rugby')) {
-    await S.say('helen', '¿Qué tal el rugby? Esa tirita no la llevabas ayer.');
+    await S.say('helen', '¿Qué tal el rugby? Ese moratón no lo llevabas ayer.');
     S.pablo.showEmote('sweat', 1.4);
-    await S.say('pablo', 'Un moratón con forma de Portugal y una tirita estratégica. Pero ganamos, cosita.');
+    await S.say('pablo', 'Un moratón con forma de Portugal y otro con forma de balón. Pero ganamos, cosita.');
     const c = await S.choose('helen', '', ['¡Mi jugador favorito! ♥', 'Un día te vas a romper algo, friki', '¿Ganasteis o eso dices tú?']);
     if (c === 0) { S.particles.hearts(S.pablo.x, S.pablo.y - 30, 3); await S.say('pablo', 'Con una animadora así, cualquiera pierde.'); }
     else if (c === 1) await S.say('pablo', 'Imposible. ' + EXPERTO + ' en placajes.');
     else await S.say('pablo', 'Ganamos moralmente. Que es la victoria más importante.');
   } else {
     await S.say('helen', '¿Qué tal el rugby?');
-    await S.say('pablo', 'El sábado hay partido. Ve preparando las tiritas y la cara de «te lo dije».');
+    await S.say('pablo', 'El sábado hay partido. Ve preparando el hielo para los moratones y la cara de «te lo dije».');
   }
 }
 
@@ -318,7 +318,7 @@ async function invitePlan(S) {
   const m = S.clock.minutes;
   const plans = [];
   if (!S.mgPlayedToday('padel') && m < 21 * 60) plans.push(['¿Un partidito de pádel abajo?', 'Baja a la pista de pádel (planta baja)']);
-  if (!S.mgPlayedToday('piscina') && !S.mgPlayedToday('flotar') && m >= 11 * 60 && m < 20 * 60 + 30) plans.push(['¿Nos damos un chapuzón en la piscina?', 'Baja a la piscina (planta baja)']);
+  if (!S.mgPlayedToday('voley') && !S.mgPlayedToday('flotar') && m >= 11 * 60 && m < 20 * 60 + 30) plans.push(['¿Bajamos a la piscina? Te llevo el flotador.', 'Baja a la piscina (planta baja)']);
   if (!S.mgPlayedToday('gimnasio') && m < 22 * 60) plans.push(['¿Gimnasio? Hoy toca pierna...', 'Baja al gimnasio (planta baja)']);
   if (!S.mgPlayedToday('coworking') && m < 20 * 60) plans.push(['¿Teletrabajamos un rato en el coworking?', 'Baja al coworking (planta baja)']);
   if (S.flag('pactoCine') && !S.flag('cineVisto') && m >= 16 * 60 && m < 22 * 60) plans.push(['¿Vamos ya al cine? La doble sesión nos espera.', 'Baja a la sala de cine (planta baja)']);

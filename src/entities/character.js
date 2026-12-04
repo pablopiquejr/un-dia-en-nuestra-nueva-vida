@@ -40,7 +40,7 @@ export class Character {
 
   get sortY() { return this.sortOverride != null ? this.sortOverride : this.y + this.sortBias; }
 
-  /** Cambia de variante de sprites (p. ej. Pablo con tiritas tras el rugby). */
+  /** Cambia de variante de sprites (p. ej. Pablo con moratones tras el rugby). */
   setVariant(variant) {
     this.variant = variant || null;
     this.applySprites();

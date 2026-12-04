@@ -69,7 +69,7 @@ En móvil, mientras se juega hay joystick y botón **A** (se pueden cambiar de l
 
 ### Minijuegos (sin game over, con aprendizaje progresivo)
 
-Pádel · Piscina (nadar largos o flotar con recuerdos) · Gimnasio (ritmo) · Cocina (congrí) ·
+Pádel · Piscina (vóley acuático donde no cubre o flotar con recuerdos mientras Pablo la sujeta; Helen siempre con flotador) · Gimnasio (ritmo) · Cocina (congrí) ·
 PC de Pablo (carreras con volante) · Cine (doble sesión: Los juegos del hambre y Fight Club) ·
 Coworking (cláusulas de compliance). Empiezan suaves, se aceleran durante la partida y arrancan un
 poco más difíciles cada vez que se repiten. Las mejores marcas se guardan.
@@ -177,7 +177,7 @@ src/
 ## 9. Repaso del GDD
 
 **Personajes**: Helen (más bajita, melena rizada; animaciones de andar, quieta, interactuar,
-celebrar, sentada y tumbada), Pablo (barba, polo; tiritas y moratones de rugby algunos días) y Kibu
+celebrar, sentada y tumbada), Pablo (barba, polo; moratones de rugby algunos días) y Kibu
 (Shiba Inu naranja y crema con cola y orejas que se mueven). **Bromas**: arroz con frijoles a todas
 horas · Helen echa a Pablo de la cama (y su lado revuelto) · «cosita», «friki», «viejo/vieja
 corneta» · hambre = carita seria con humo y Pablo picándola · pendientes y collares perdidos en

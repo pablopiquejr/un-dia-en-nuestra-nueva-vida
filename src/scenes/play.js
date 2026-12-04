@@ -19,7 +19,7 @@ import { Director } from '../systems/director.js';
 import { Particles } from '../systems/particles.js';
 import { Hud, drawPrompt } from '../ui/hud.js';
 import { Menu } from '../ui/menu.js';
-import { TvOverlay, LaptopOverlay, PcOverlay } from '../ui/screens.js';
+import { TvOverlay, LaptopOverlay, PcOverlay, SuperTripOverlay } from '../ui/screens.js';
 import { ShareOverlay } from '../ui/share.js';
 import { settingsPage } from '../ui/settings.js';
 import { hotspotsFor, COLLECTIBLES } from '../data/interactions.js';
@@ -384,7 +384,7 @@ export class PlayScene {
   }
 
   openOverlay(kind) {
-    const Cls = { tv: TvOverlay, laptop: LaptopOverlay, pc: PcOverlay }[kind];
+    const Cls = { tv: TvOverlay, laptop: LaptopOverlay, pc: PcOverlay, super: SuperTripOverlay }[kind];
     this.overlay = new Cls(this.screen, this.input);
     return this.overlay;
   }
@@ -687,7 +687,7 @@ export class PlayScene {
 
     const canControl = this.canControl();
     // joystick y A: al moverse por el mapa y dentro de los minijuegos (no en diálogos)
-    const mgPlaying = !!(this.overlay && this.overlay.phase === 'play' && !this.dialogue.active);
+    const mgPlaying = !!(this.overlay && this.overlay.phase === 'play' && !this.overlay.noStick && !this.dialogue.active);
     this.input.controlsEnabled = canControl || mgPlaying;
     if (canControl) this.updatePlayer(dt);
     else if (!this.helen.walk) this.helen.moving = false;

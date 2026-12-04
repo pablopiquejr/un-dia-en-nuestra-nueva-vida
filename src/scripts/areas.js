@@ -95,13 +95,13 @@ async function padel(S) {
 async function pool(S) {
   S.helen.dir = 'up';
   if (!(await isOpen(S, 'piscina'))) return;
-  const opt = await S.choose('helen', '¡Qué buena pinta tiene el agua!', ['Darnos un baño juntos', 'Nadar unos largos (minijuego)', 'Flotar y pensar en nuestras cosas (minijuego)', 'Mejor luego']);
+  const opt = await S.choose('helen', '¡Qué buena pinta tiene el agua!', ['Darnos un baño juntos', 'Vóley acuático donde no cubre (minijuego)', 'Flotar con Pablo sujetándome (minijuego)', 'Mejor luego']);
   if (opt === 3) return;
   if (opt === 0) return enterPool(S);
   const c = opt - 1;
-  const r = await S.playMinigame(c === 0 ? 'piscina' : 'flotar');
+  const r = await S.playMinigame(c === 0 ? 'voley' : 'flotar');
   if (!r) return;
-  if (c === 0) await S.say('pablo', r.stars >= 2 ? '¡Vaya ritmo! Pareces de Las Palmas... ah, que casi.' : 'Yo hice más largos, pero tú los hiciste con más estilo.');
+  if (c === 0) await S.say('pablo', r.stars >= 2 ? '¡Menudo remate! Y sin soltar el flotador. Eres una crack, cosita.' : 'La pelota acabó más veces en el agua que en tus manos... pero con muchísimo estilo.');
   else {
     S.helen.showEmote('heart', 1.6);
     await S.say('helen', 'Cuántos recuerdos bonitos... y los que nos quedan.');

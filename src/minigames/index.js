@@ -9,7 +9,7 @@ import { CoworkingGame } from './coworking.js';
 
 export const MINIGAMES = {
   padel: { name: 'Pádel', make: (S) => new PadelGame(S) },
-  piscina: { name: 'Piscina · nadar', make: (S) => new PiscinaGame(S, 'nadar') },
+  voley: { name: 'Piscina · vóley acuático', make: (S) => new PiscinaGame(S, 'voley') },
   flotar: { name: 'Piscina · flotar', make: (S) => new PiscinaGame(S, 'flotar') },
   gimnasio: { name: 'Gimnasio', make: (S) => new GimnasioGame(S) },
   cocina: { name: 'Cocina (congrí)', make: (S, opts) => new CocinaGame(S, opts) },
