@@ -321,17 +321,21 @@ async function views(S) {
   const m = S.clock.minutes;
   await S.fadeOut(0.35);
   S.follow = false;
-  S.sitAt(S.helen, 46, 70, 'up', -3);
-  S.sitAt(S.pablo, 60, 70, 'up', -3);
-  if (S.kibuBrain.revealed) { S.kibu.resetPose(); S.kibu.place(76, 76, 'up'); S.kibu.setPose('sit', 'up'); }
-  S.camera.snapTo(80, 40, S.screen);
+  // los tres en el banco mirando a Madrid (Kibu en medio)
+  S.sitAt(S.helen, 106, 70, 'up', -3);
+  S.sitAt(S.pablo, 128, 70, 'up', -3);
+  if (S.kibuBrain.revealed) { S.kibu.resetPose(); S.kibu.place(117, 71, 'up'); S.kibu.setPose('sit', 'up'); S.kibu.sortBias = -3; S.kibu.z = 6; }
+  // encuadre de mirador: skyline arriba, el banco por encima del cuadro de diálogo
+  // y sin los marcadores del HUD tapando las vistas
+  S.camera.snapTo(117, 52, S.screen);
+  S.hudVisible = false;
   await S.fadeIn(0.5);
   S.flag('vistasAzotea', true);
   if (m >= 21 * 60) {
     await S.say('helen', 'Las luces de Madrid... desde nuestra azotea.');
     await S.say('pablo', 'Y las estrellas. Bueno, las tres que deja ver Madrid.');
   } else if (m >= 19 * 60) {
-    S.particles.hearts(53, 40, 4);
+    S.particles.hearts(117, 40, 4);
     await S.say('pablo', 'Mira ese atardecer, cosita. Naranja, como Kibu.');
     await S.say('helen', 'Es precioso. Casi tanto como los de Las Palmas.');
     await S.say('pablo', '¿Casi?');
@@ -349,6 +353,9 @@ async function views(S) {
     await S.say('pablo', 'Madrid nevado y con luces de Navidad... y tú aquí conmigo. No se puede pedir más.');
   } else if (S.flag('cena') || S.clock.minutes >= 21 * 60 + 30) {
     await S.wait(0.6);
+    // plano corto de los tres en el banco
+    S.closeUp = { x: 117, y: 50, zoom: 2 };
+    await S.wait(1.2);
     await S.say('pablo', 'Oye, cosita... ya que estamos aquí arriba, tengo algo para ti.');
     const c = await S.choose('helen', '', ['¿Para mí? ♥', 'Como sea arroz con frijoles, te quiero aún más', 'Mejor en casa, en la cama']);
     if (c !== 2) {
@@ -361,13 +368,17 @@ async function views(S) {
       S.game.go('letter', 'azotea');
       return;
     }
+    S.closeUp = null;
+    S.hudVisible = true;
     await S.say('pablo', 'Vale. Pues a casa, que mañana hay que madrugar... para desayunar arroz con frijoles.');
     S.objective('Volved a casa y a la cama (dormitorio)');
   }
   await S.fadeOut(0.3);
-  S.standUp(S.helen, 46, 86, 'down');
-  S.standUp(S.pablo, 62, 88, 'left');
-  if (S.kibuBrain.revealed) { S.kibu.resetPose(); S.kibu.place(76, 92, 'left'); }
+  S.hudVisible = true;
+  S.kibu.z = 0;
+  S.standUp(S.helen, 110, 86, 'down');
+  S.standUp(S.pablo, 126, 88, 'left');
+  if (S.kibuBrain.revealed) { S.kibu.resetPose(); S.kibu.place(94, 92, 'right'); }
   S.camera.follow(S.helen);
   S.follow = true;
   await S.fadeIn(0.3);

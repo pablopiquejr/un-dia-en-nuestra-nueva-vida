@@ -120,6 +120,7 @@ export const GARAJE = {
 // ---------------------------------------------------------------- azotea con cocina acristalada
 export const AZOTEA = {
   id: 'azotea', name: 'Azotea', w: 320, h: 240, sky: true,
+  camTop: -56,   // la cámara puede subir para que el HUD no tape el mirador
   bake: A.bakeAzotea,
   walls: [
     { x: 0, y: 20, w: 320, h: 28 },

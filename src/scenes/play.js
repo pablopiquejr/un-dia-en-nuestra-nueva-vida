@@ -96,6 +96,7 @@ export class PlayScene {
     this.turnCount = 0;
     this.wasInside = null;
     this.swim = null;        // baño libre en la piscina (ver scripts/areas.js)
+    this.closeUp = null;     // plano corto cinematográfico {x, y, zoom} en coordenadas de mundo
     this.snow = new Snow(90); // nieve del modo infinito navideño
 
     this.dialogue.topWhen = () => {
@@ -213,6 +214,7 @@ export class PlayScene {
     this.lighting.clearOverride();
     this.particles.clear();
     this.swim = null;
+    this.closeUp = null;
     for (const ch of this.cast) {
       ch.stopWalk();
       ch.resetPose();
@@ -970,6 +972,7 @@ export class PlayScene {
     if (snowing && this.mapId !== 'piso') this.snow.render(ctx, view.w, view.h, 0.95);
 
     this.renderGlints(ctx, cam);
+    if (this.closeUp) this.renderCloseUp(ctx, cam, view);
     for (const ch of this.world.characters) ch.drawEmote(ctx, cam.x, cam.y, this.time);
     this.renderBubbles(ctx, cam);
     this.particles.render(ctx, cam.x, cam.y, true);
@@ -999,6 +1002,28 @@ export class PlayScene {
     this.dialogue.render(ctx);
     if (this.game.fade.a < 0.01) this.hud.renderTitle(ctx);
     this.menu.render(ctx);
+  }
+
+  /** Plano corto: amplía una zona de la escena ya dibujada y pone bandas de cine. */
+  renderCloseUp(ctx, cam, view) {
+    const c = this.closeUp, z = c.zoom || 2;
+    if (!this._cu || this._cu.width !== view.w || this._cu.height !== view.h) {
+      this._cu = document.createElement('canvas');
+      this._cu.width = view.w; this._cu.height = view.h;
+    }
+    const g = this._cu.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.clearRect(0, 0, view.w, view.h);
+    g.drawImage(ctx.canvas, 0, 0, view.w, view.h, 0, 0, view.w, view.h);
+    const sw = view.w / z, sh = view.h / z;
+    const sx = Math.max(0, Math.min(view.w - sw, c.x - cam.x - sw / 2));
+    const sy = Math.max(0, Math.min(view.h - sh, c.y - cam.y - sh / 2));
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this._cu, Math.round(sx), Math.round(sy), Math.round(sw), Math.round(sh), 0, 0, view.w, view.h);
+    const bar = Math.round(view.h * 0.1);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, view.w, bar);
+    ctx.fillRect(0, view.h - bar, view.w, bar);
   }
 
   coopBadge() {
