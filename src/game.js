@@ -112,18 +112,16 @@ export class Game {
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#16121c';
     ctx.fillRect(0, 0, this.screen.w, this.screen.h);
+    this.input.setNavButtons([]);   // los menús visibles los vuelven a colocar al dibujarse
     if (this.scene) this.scene.render(ctx);
     if (this.fade.a > 0.001) {
       ctx.fillStyle = `rgba(16,12,22,${this.fade.a})`;
       ctx.fillRect(0, 0, this.screen.w, this.screen.h);
       if (this.scene && this.scene.renderAboveFade) this.scene.renderAboveFade(ctx);
     }
-    // cruceta y botón A siempre visibles en táctil (encima de todo)
+    // táctil: joystick + A mientras se juega; ▲ ▼ OK en menús y elecciones
     const sc = this.scene;
-    drawTouchControls(ctx, this.input, this.time, {
-      pulse: !!(sc && sc.hotspot && sc.canControl && sc.canControl()),
-      dim: !!(sc && sc.canControl && !sc.canControl()),
-    });
+    drawTouchControls(ctx, this.input, this.time, { pulse: !!(sc && sc.hotspot && sc.canControl && sc.canControl()) });
     this.screen.present();
   }
 }

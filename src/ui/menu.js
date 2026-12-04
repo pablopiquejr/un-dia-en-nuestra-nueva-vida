@@ -4,6 +4,7 @@ import { Audio } from '../core/audio.js';
 import { PAL } from '../art/palette.js';
 import { R } from '../art/pixels.js';
 import { panel } from '../systems/dialogue.js';
+import { placeNav } from './touch.js';
 
 export class Menu {
   constructor(screen, input) {
@@ -86,6 +87,7 @@ export class Menu {
     page.scroll = Math.max(0, Math.min(page.scroll, full - listH));
 
     panel(ctx, x, y, w, h);
+    placeNav(this.input, s, { x, y, w, h });
     Font.draw(ctx, page.title, x + w / 2, y + 6, PAL.gold, { align: 'center' });
     R(ctx, x + 8, y + 18, w - 16, 1, '#4b3b5e');
     this.rects = [];

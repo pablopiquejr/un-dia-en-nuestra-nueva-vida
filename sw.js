@@ -1,7 +1,7 @@
 // Service worker: red primero (siempre la última versión si hay conexión) y,
 // si no hay red, lo guardado en caché (se puede jugar sin conexión).
 // Sube VERSION al publicar cambios grandes.
-const VERSION = 'undia-v6';
+const VERSION = 'undia-v7';
 
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/favicon.png',

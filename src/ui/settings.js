@@ -10,7 +10,7 @@ export function settingsPage(game, menu, opts = {}) {
     { label: () => `Sonido: ${Audio.muted ? 'NO' : 'SÍ'}`, keep: true, action: () => game.toggleMute() },
     { label: () => `Música: ${s.music === false ? 'NO' : 'SÍ'}`, keep: true, action: () => game.toggleMusic() },
     { label: () => `Volumen: ${Math.round((s.volume || 0.8) * 100)} %`, keep: true, action: () => game.cycleVolume() },
-    { label: () => `Cruceta: a la ${SIDE[s.stickSide || 'left']}`, keep: true, action: () => game.toggleSide('stick') },
+    { label: () => `Joystick: a la ${SIDE[s.stickSide || 'left']}`, keep: true, action: () => game.toggleSide('stick') },
     { label: () => `Botón A: a la ${SIDE[s.aSide || 'right']}`, keep: true, action: () => game.toggleSide('a') },
   ];
   if (opts.coop) items.push({ label: opts.coop.label, keep: true, action: opts.coop.action });

@@ -5,6 +5,7 @@ import { Audio } from '../core/audio.js';
 import { getCharacterSprites } from '../art/characters.js';
 import { PAL } from '../art/palette.js';
 import { R } from '../art/pixels.js';
+import { placeNav } from '../ui/touch.js';
 
 export const SPEAKERS = {
   helen: { name: 'Helen', color: '#f7a8c4', pitch: 700 },
@@ -179,6 +180,10 @@ export class Dialogue {
         Font.draw(ctx, label, ox + ow - lw + 5, ly + 2, c.turn === 1 ? '#f7a8c4' : '#8fc3ff');
       }
       panel(ctx, ox, oy, ow, oh);
+      // ▲ ▼ OK en táctil, sin tapar ni las opciones ni la caja de diálogo
+      const top = Math.min(oy - 16, y - 12), bot = Math.max(oy + oh, y + h);
+      const left = Math.min(ox, x), right = Math.max(ox + ow, x + w);
+      placeNav(this.input, this.screen, { x: left, y: top, w: right - left, h: bot - top });
       let cy = oy + 4;
       optLines.forEach((ls, i) => {
         const sel = i === c.sel;

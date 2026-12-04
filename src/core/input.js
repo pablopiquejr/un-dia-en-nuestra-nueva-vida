@@ -1,4 +1,4 @@
-// Entrada unificada: teclado, táctil (cruceta de 8 direcciones + botón A), ratón y mando.
+// Entrada unificada: teclado, táctil (joystick + botón A al jugar; ▲ ▼ OK en menús), ratón y mando.
 // Cada jugador es un "Controller" con su propio mapa de teclas; así el modo
 // cooperativo de Kibu (Fase 2) solo tendrá que añadir un segundo Controller.
 import { clamp } from './util.js';
@@ -97,10 +97,21 @@ export class Controller {
     }
 
     if (this.useTouch && this.input.aButton.down) held.a = true;
-    // Cruceta táctil de 8 direcciones (incluye diagonales): mueve a Helen y navega
-    // menús, diálogos y minijuegos como una cruceta de consola.
-    const pad = this.useTouch ? this.input.padDirs() : null;
-    if (pad) for (const d of pad.dirs) held[d] = true;
+    // Botones ▲ ▼ OK de los menús en táctil (se pueden mantener para avanzar rápido)
+    if (this.useTouch) {
+      if (this.input.uiDown('nav_up')) held.up = true;
+      if (this.input.uiDown('nav_down')) held.down = true;
+    }
+    // Joystick táctil: también da direcciones «digitales» (minijuegos), con histéresis
+    if (this.useTouch && this.input.stick.active) {
+      const st = this.input.stick;
+      const tx = (st.kx - st.bx) / st.radius, ty = (st.ky - st.by) / st.radius;
+      const th = (v, prev) => (prev ? Math.abs(v) > 0.3 : Math.abs(v) > 0.55);
+      if (tx < 0 && th(tx, this.prevStick.left)) stick.left = true;
+      if (tx > 0 && th(tx, this.prevStick.right)) stick.right = true;
+      if (ty < 0 && th(ty, this.prevStick.up)) stick.up = true;
+      if (ty > 0 && th(ty, this.prevStick.down)) stick.down = true;
+    }
 
     const now = performance.now();
     const pressed = {};
@@ -133,6 +144,14 @@ export class Controller {
       const l = Math.hypot(gx, gy);
       x = gx / l; y = gy / l;
       mag = clamp((l - 0.25) / 0.65, 0.35, 1);
+    } else if (this.useTouch && this.input.stick.active) {
+      const s = this.input.stick;
+      const dx = s.kx - s.bx, dy = s.ky - s.by;
+      const l = Math.hypot(dx, dy);
+      if (l > s.radius * 0.22) {
+        x = dx / l; y = dy / l;
+        mag = clamp(l / s.radius, 0.35, 1);
+      }
     }
     this.axis = { x, y, mag };
   }
@@ -157,11 +176,12 @@ export class Input {
     this.touchMode = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
     this.controlsEnabled = true;   // joystick visible/activo (lo decide la escena)
 
-    this.stick = { active: false, id: null, bx: 0, by: 0, kx: 0, ky: 0, radius: 24, homeX: 0, homeY: 0 };  // cruceta
+    this.stick = { active: false, id: null, bx: 0, by: 0, kx: 0, ky: 0, radius: 22, homeX: 0, homeY: 0 };
     this.aButton = { x: 0, y: 0, r: 14, down: false, id: null };
     this.sides = { stick: 'left', a: 'right' };  // configurable en Ajustes (zurdos/diestros)
 
     this.uiButtons = [];           // [{id,x,y,w,h}] registrados por la UI cada frame
+    this.navButtons = [];          // ▲ ▼ OK de menús y elecciones (los coloca quien dibuja)
     this.uiHeld = new Map();       // pointerId → id del botón que se mantiene pulsado
     this.uiLatch = new Set();
     this.uiTaps = new Set();
@@ -204,18 +224,7 @@ export class Input {
     this.aButton.x = this.sides.a === 'left' ? s.safe.left + r + 12 : s.w - s.safe.right - r - 12;
     this.aButton.y = s.h - s.safe.bottom - r - 14;
     // si los dos van al mismo lado, la A se coloca encima del joystick
-    if (this.sides.a === this.sides.stick) { this.aButton.x = st.homeX; this.aButton.y = st.homeY - sr - r - 16; }
-  }
-
-  /** Direcciones de la cruceta táctil (8 sectores: incluye diagonales). */
-  padDirs() {
-    const s = this.stick;
-    if (!s.active) return null;
-    const dx = s.kx - s.bx, dy = s.ky - s.by;
-    if (Math.hypot(dx, dy) < s.radius * 0.28) return { dirs: [], sector: -1 };
-    const sector = ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8; // 0 = derecha, 2 = abajo
-    const DIRS = [['right'], ['right', 'down'], ['down'], ['down', 'left'], ['left'], ['left', 'up'], ['up'], ['up', 'right']];
-    return { dirs: DIRS[sector], sector };
+    if (this.sides.a === this.sides.stick) { this.aButton.x = st.homeX; this.aButton.y = st.homeY - sr - r - 26; }
   }
 
   /** Lado del joystick y del botón A ('left' | 'right'). */
@@ -263,6 +272,15 @@ export class Input {
     }
 
     const slop = isTouch ? 7 : 3;   // con el dedo, zona de toque más generosa
+    // botones ▲ ▼ OK de los menús
+    for (const b of this.navButtons) {
+      if (p.x >= b.x - 4 && p.x < b.x + b.w + 4 && p.y >= b.y - 4 && p.y < b.y + b.h + 4) {
+        const btn = { nav_up: 'up', nav_down: 'down', nav_ok: 'a' }[b.id];
+        if (btn) this.p1.latch[btn] = true;
+        this.uiHeld.set(e.pointerId, b.id);
+        return;
+      }
+    }
     for (const b of this.uiButtons) {
       if (p.x >= b.x - slop && p.x < b.x + b.w + slop && p.y >= b.y - slop && p.y < b.y + b.h + slop) {
         this.uiLatch.add(b.id);
@@ -272,16 +290,19 @@ export class Input {
     }
     if (isTouch) {
       const a = this.aButton;
-      if (Math.hypot(p.x - a.x, p.y - a.y) <= a.r + 10) {
+      if (this.controlsEnabled && Math.hypot(p.x - a.x, p.y - a.y) <= a.r + 10) {
         a.down = true; a.id = e.pointerId;
         this.p1.latch.a = true;
         return;
       }
+      // Joystick dinámico: solo mientras se juega (no tapa diálogos ni menús)
       const s = this.stick;
-      // Cruceta fija (siempre en el mismo sitio, también en menús)
-      if (!s.active && Math.hypot(p.x - s.homeX, p.y - s.homeY) <= s.radius + 16) {
+      const sideOk = this.sides.stick === 'right' ? p.x > this.screen.w * 0.45 : p.x < this.screen.w * 0.55;
+      if (this.controlsEnabled && !s.active && sideOk && p.y > this.screen.h * 0.25) {
+        const m = s.radius + 4;
         s.active = true; s.id = e.pointerId;
-        s.bx = s.homeX; s.by = s.homeY;
+        s.bx = clamp(p.x, m + this.screen.safe.left, this.screen.w - m - this.screen.safe.right);
+        s.by = clamp(p.y, m, this.screen.h - m - this.screen.safe.bottom);
         s.kx = p.x; s.ky = p.y;
         return;
       }
@@ -320,6 +341,7 @@ export class Input {
     this.taps = this.tapLatch; this.tapLatch = [];
     this.anyPressed = this.anyLatch; this.anyLatch = false;
     for (const c of this.controllers) c.update();
+    if (!this.controlsEnabled && this.stick.active) { this.stick.active = false; this.stick.id = null; }
   }
 
   /** Consume el toque sobre un botón de la UI. */
@@ -337,4 +359,5 @@ export class Input {
   takeTap() { return this.taps.shift() || null; }
 
   setUiButtons(list) { this.uiButtons = list; }
+  setNavButtons(list) { this.navButtons = list; }
 }

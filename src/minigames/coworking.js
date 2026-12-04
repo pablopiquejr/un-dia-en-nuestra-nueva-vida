@@ -31,7 +31,7 @@ export class CoworkingGame extends Minigame {
   }
 
   help() {
-    return [this.touch ? 'Lee cada cláusula: toca a la derecha (o cruceta →) si «Cumple» y a la izquierda (←) si es «Riesgo».' : 'Lee cada cláusula y decide: → / D «Cumple» · ← / A «Riesgo».',
+    return [this.touch ? 'Lee cada cláusula: toca a la derecha (o joystick →) si «Cumple» y a la izquierda (←) si es «Riesgo».' : 'Lee cada cláusula y decide: → / D «Cumple» · ← / A «Riesgo».',
       'Cada contrato llega con un poquito menos de tiempo. Pablo prepara sus clases al lado.'];
   }
 

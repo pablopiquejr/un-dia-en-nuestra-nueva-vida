@@ -38,7 +38,7 @@ lo dice). Abrir `index.html` con doble clic no funciona: los módulos ES necesit
 | Mac / Windows (teclado) | WASD o flechas (Shift = correr) | Espacio / E / Enter · clic izquierdo | Esc |
 | Mando | Stick izquierdo o cruceta | Botón A | Start |
 
-En móvil, la cruceta (8 direcciones, con diagonales) y el botón **A** están siempre en pantalla (también en menús y minijuegos) y se pueden cambiar de lado en **Ajustes** (cruceta a la izquierda o derecha, botón A a la izquierda o derecha). **Ajustes** e **Instalar la app** (iPhone y Android) están disponibles desde la pantalla de inicio.
+En móvil, mientras se juega hay joystick y botón **A** (se pueden cambiar de lado en **Ajustes**: joystick a la izquierda o derecha, botón A a la izquierda o derecha). En menús y elecciones aparecen botones ▲ ▼ OK junto al panel, sin tapar el texto; en los diálogos basta con tocar la pantalla. **Ajustes** e **Instalar la app** (iPhone y Android) están disponibles desde la pantalla de inicio.
 
 ### Modo sofá (juego en pareja, GDD 1.4)
 

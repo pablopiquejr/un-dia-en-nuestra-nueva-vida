@@ -10,6 +10,7 @@ import { panel } from '../systems/dialogue.js';
 import { getCharacterSprites } from '../art/characters.js';
 import { icon } from '../ui/icons.js';
 import { Menu } from '../ui/menu.js';
+import { placeNav } from '../ui/touch.js';
 import { settingsPage, installApp } from '../ui/settings.js';
 import { Install } from '../ui/install.js';
 
@@ -44,6 +45,7 @@ export class TitleScene {
   update(dt) {
     this.t += dt;
     this.snow.update(dt);
+    this.input.controlsEnabled = false;   // aquí no hay joystick: ▲ ▼ OK
     const p1 = this.input.p1;
     const bx = this.screen.w - this.screen.safe.right - 20, by = this.screen.safe.top + 4;
     const buttons = [
@@ -155,6 +157,7 @@ export class TitleScene {
     const my = Math.max(titleBottom + 4, Math.min(by - mh - 10, titleBottom + 26));
     if (t > 0.4) {
       panel(ctx, mx, my, mw, mh);
+      if (!this.menu.open) placeNav(this.input, s, { x: mx, y: my, w: mw, h: mh });
       let iy = my + 5;
       if (this.confirm) { Font.draw(ctx, '¿Borrar la partida?', mx + mw / 2, iy, '#f7a8c4', { align: 'center' }); iy += 13; }
       this.rects = [];

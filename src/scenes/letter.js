@@ -7,6 +7,7 @@ import { PAL } from '../art/palette.js';
 import { Snow } from '../systems/particles.js';
 import { panel } from '../systems/dialogue.js';
 import { getCharacterSprites } from '../art/characters.js';
+import { placeNav } from '../ui/touch.js';
 
 export const LETTER = {
   to: 'Para Helen ♥',
@@ -68,6 +69,7 @@ export class LetterScene {
     this.t += dt;
     this.snow.update(dt);
     this.input.setUiButtons([]);
+    this.input.controlsEnabled = false;
     const p1 = this.input.p1;
     const C = this.card();
     if (this.stage === 'text') {
@@ -222,6 +224,7 @@ export class LetterScene {
       const mx = Math.round((s.w - mw) / 2);
       const my = Math.min(y + h - mh - 6, s.h - s.safe.bottom - mh - 6);
       panel(ctx, mx, my, mw, mh);
+      placeNav(this.input, s, { x: mx, y: my, w: mw, h: mh });
       this.rects = [];
       items.forEach((it, i) => {
         const iy = my + 5 + i * rowH + Math.floor((rowH - 14) / 2);

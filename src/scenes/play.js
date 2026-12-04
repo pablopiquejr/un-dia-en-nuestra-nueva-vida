@@ -517,7 +517,7 @@ export class PlayScene {
     this.menu.push({
       title: 'Controles',
       items: [
-        line('Móvil: cruceta y botón A (se pueden cambiar de lado)'),
+        line('Móvil: joystick y A al jugar · ▲ ▼ OK en menús'),
         line('Teclado: WASD o flechas · Espacio / E: acción'),
         line('Shift: correr · Esc: pausa · F2 / º: atajos'),
         line('Mando: stick + A · Start: pausa'),
@@ -528,7 +528,7 @@ export class PlayScene {
         { separator: true },
         { label: 'Volver', back: true },
       ],
-      footer: 'Ajustes: cambia de lado la cruceta o el botón A',
+      footer: 'Ajustes: cambia de lado el joystick o el botón A',
     });
   }
 
@@ -659,6 +659,7 @@ export class PlayScene {
     if (this.input.takeUi('clock') && !this.menu.open) this.openMenu();
 
     if (this.menu.open) {
+      this.input.controlsEnabled = false;
       this.menu.update(dt);
       this.hud.update(dt);
       this.updateMusic();
@@ -682,7 +683,9 @@ export class PlayScene {
     }
 
     const canControl = this.canControl();
-    this.input.controlsEnabled = canControl;
+    // joystick y A: al moverse por el mapa y dentro de los minijuegos (no en diálogos)
+    const mgPlaying = !!(this.overlay && this.overlay.phase === 'play' && !this.dialogue.active);
+    this.input.controlsEnabled = canControl || mgPlaying;
     if (canControl) this.updatePlayer(dt);
     else if (!this.helen.walk) this.helen.moving = false;
     if (!canControl) this.hotspot = null;
