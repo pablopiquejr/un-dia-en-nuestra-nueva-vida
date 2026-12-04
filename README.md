@@ -5,6 +5,11 @@ vanilla con módulos ES: **sin dependencias, sin build, sin servidor de pago**.
 
 **Estado: juego completo (Fases 1 a 4 del GDD).**
 
+▶ **Jugar:** https://pablopiquejr.github.io/un-dia-en-nuestra-nueva-vida/
+(QR imprimible: https://pablopiquejr.github.io/un-dia-en-nuestra-nueva-vida/tools/qr.html)
+
+Para publicar cambios: `git add -A && git commit -m "..." && git push` (GitHub Pages se actualiza solo en ~1 min; sube `VERSION` en `sw.js` si son cambios grandes).
+
 ---
 
 ## 1. Probarlo en Windows
