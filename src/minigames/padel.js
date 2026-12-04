@@ -14,7 +14,7 @@ export class PadelGame extends Minigame {
 
   help() {
     return this.touch
-      ? ['Mueve a Helen con ◀ ▶ y toca A justo cuando la pelota llegue a la raqueta.', 'Cuanto más largo el peloteo, más rápido va. ¡Aquí no se pierde nunca!']
+      ? ['Mueve a Helen con el joystick y toca A justo cuando la pelota llegue a la raqueta.', 'Cuanto más largo el peloteo, más rápido va. ¡Aquí no se pierde nunca!']
       : ['Muévete con ← → (o A/D) y pulsa Espacio / E justo cuando la pelota llegue a tu raqueta.', 'Cuanto más largo el peloteo, más rápido va. ¡Aquí no se pierde nunca!'];
   }
 

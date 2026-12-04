@@ -2,6 +2,7 @@
 import { Save } from './core/save.js';
 import { Audio } from './core/audio.js';
 import { Music } from './core/music.js';
+import { drawTouchControls } from './ui/touch.js';
 
 export class Game {
   constructor(screen, input) {
@@ -12,6 +13,7 @@ export class Game {
     Audio.setVolume(this.settings.volume);
     Music.setEnabled(this.settings.music !== false);
     input.setCoop(this.settings.coop || 'off');
+    input.setSides(this.settings.stickSide || 'left', this.settings.aSide || 'right');
     this.scene = null;
     this.scenes = {};
     this.fade = { a: 1, from: 1, to: 0, t: 0, dur: 0.01, resolve: null };
@@ -74,6 +76,16 @@ export class Game {
     return next;
   }
 
+  /** Cambia de lado el joystick ('stick') o el botón A ('a'). */
+  toggleSide(which) {
+    const key = which === 'stick' ? 'stickSide' : 'aSide';
+    const def = which === 'stick' ? 'left' : 'right';
+    this.settings[key] = (this.settings[key] || def) === 'left' ? 'right' : 'left';
+    this.input.setSides(this.settings.stickSide || 'left', this.settings.aSide || 'right');
+    Save.writeSettings(this.settings);
+    Audio.sfx('select');
+  }
+
   setHitboxes(v) {
     this.settings.showHitboxes = v;
     Save.writeSettings(this.settings);
@@ -106,6 +118,12 @@ export class Game {
       ctx.fillRect(0, 0, this.screen.w, this.screen.h);
       if (this.scene && this.scene.renderAboveFade) this.scene.renderAboveFade(ctx);
     }
+    // joystick y botón A siempre visibles en táctil (encima de todo)
+    const sc = this.scene;
+    drawTouchControls(ctx, this.input, this.time, {
+      pulse: !!(sc && sc.hotspot && sc.canControl && sc.canControl()),
+      dim: !!(sc && sc.canControl && !sc.canControl()),
+    });
     this.screen.present();
   }
 }

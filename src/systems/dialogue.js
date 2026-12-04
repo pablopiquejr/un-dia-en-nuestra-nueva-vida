@@ -166,7 +166,8 @@ export class Dialogue {
       const maxW = Math.min(w, 260);
       const optLines = c.options.map((o) => Font.wrap(o, maxW - 20));
       const ow = Math.min(maxW, Math.max(...optLines.map((ls) => Math.max(...ls.map((l) => Font.measure(l))))) + 20);
-      const oh = optLines.reduce((n, ls) => n + ls.length * Font.LINE + 3, 0) + 6;
+      const pad = this.input.touchMode ? 7 : 0;   // opciones más altas para el dedo
+      const oh = optLines.reduce((n, ls) => n + ls.length * Font.LINE + 3 + pad, 0) + 6;
       const ox = x + w - ow;
       const oy = c.top ? y + h + 4 : y - oh - 4;
       if (c.turn) {
@@ -181,11 +182,12 @@ export class Dialogue {
       let cy = oy + 4;
       optLines.forEach((ls, i) => {
         const sel = i === c.sel;
-        const rh = ls.length * Font.LINE + 3;
+        const rh = ls.length * Font.LINE + 3 + pad;
         this.optionRects.push({ x: ox, y: cy - 2, w: ow, h: rh });
         if (sel) R(ctx, ox + 3, cy - 2, ow - 6, rh, 'rgba(246,196,83,0.18)');
-        if (sel) Font.draw(ctx, '▶', ox + 5 + (Math.floor(this.time * 4) % 2), cy, PAL.gold);
-        ls.forEach((l, j) => Font.draw(ctx, l, ox + 14, cy + j * Font.LINE, sel ? '#fff3c8' : '#d9cbb6'));
+        const ty = cy + Math.floor(pad / 2);
+        if (sel) Font.draw(ctx, '▶', ox + 5 + (Math.floor(this.time * 4) % 2), ty, PAL.gold);
+        ls.forEach((l, j) => Font.draw(ctx, l, ox + 14, ty + j * Font.LINE, sel ? '#fff3c8' : '#d9cbb6'));
         cy += rh;
       });
     }

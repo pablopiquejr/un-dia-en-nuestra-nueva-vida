@@ -6,6 +6,7 @@ import { startLoop } from './core/loop.js';
 import { parseTime } from './core/util.js';
 import { Save } from './core/save.js';
 import { Game } from './game.js';
+import './ui/install.js';   // escucha «beforeinstallprompt» desde el arranque (Android)
 import { TitleScene } from './scenes/title.js';
 import { PlayScene } from './scenes/play.js';
 import { LetterScene } from './scenes/letter.js';

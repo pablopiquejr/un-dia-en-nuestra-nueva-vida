@@ -53,27 +53,18 @@ export class Minigame {
   stageRect(maxW = 300, maxH = 200) {
     const s = this.screen;
     const top = s.safe.top + 24;
-    const bottom = s.h - s.safe.bottom - (this.touch && this.buttons.length ? 44 : 8);
-    const w = Math.min(s.w - s.safe.left - s.safe.right - 8, maxW);
+    // en táctil se deja sitio para el joystick y el botón A (siempre visibles)
+    const portrait = s.h > s.w;
+    const bottom = s.h - s.safe.bottom - (this.touch && portrait ? 72 : 8);
+    const side = this.touch && !portrait ? 62 : 4;
+    const w = Math.min(s.w - s.safe.left - s.safe.right - side * 2, maxW);
     const h = Math.max(80, Math.min(bottom - top, maxH));
     return { x: Math.round((s.w - w) / 2), y: Math.round(top + Math.max(0, (bottom - top - h) / 2)), w, h };
   }
 
-  /** Botones táctiles en una fila inferior: ids = [['mg_left','◀'], ...]. */
-  layoutButtons(list) {
-    if (!this.touch) { this.buttons = []; return; }
-    const s = this.screen;
-    const bw = Math.min(46, Math.floor((s.w - s.safe.left - s.safe.right - 16) / list.length) - 6);
-    const bh = 30;
-    const y = s.h - s.safe.bottom - bh - 6;
-    const total = list.length * bw + (list.length - 1) * 6;
-    let x = Math.round((s.w - total) / 2);
-    this.buttons = list.map(([id, label]) => {
-      const b = { id, label, x, y, w: bw, h: bh };
-      x += bw + 6;
-      return b;
-    });
-  }
+  /** En táctil se juega con el joystick y el botón A fijos (siempre visibles); cada
+   *  minijuego puede definir zonas de toque propias en uiButtons(). */
+  layoutButtons() { this.buttons = []; }
 
   uiButtons() { return this.buttons; }
   held(id) { return this.input.uiDown(id); }

@@ -96,6 +96,16 @@ export class Controller {
     }
 
     if (this.useTouch && this.input.aButton.down) held.a = true;
+    // el joystick táctil también navega menús, diálogos y minijuegos (con histéresis)
+    if (this.useTouch && this.input.stick.active) {
+      const st = this.input.stick;
+      const tx = (st.kx - st.bx) / st.radius, ty = (st.ky - st.by) / st.radius;
+      const th = (v, prev) => (prev ? Math.abs(v) > 0.3 : Math.abs(v) > 0.55);
+      if (tx < 0 && th(tx, this.prevStick.left)) stick.left = true;
+      if (tx > 0 && th(tx, this.prevStick.right)) stick.right = true;
+      if (ty < 0 && th(ty, this.prevStick.up)) stick.up = true;
+      if (ty > 0 && th(ty, this.prevStick.down)) stick.down = true;
+    }
 
     const pressed = {};
     for (const b of BUTTONS) {
@@ -153,8 +163,9 @@ export class Input {
     this.touchMode = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
     this.controlsEnabled = true;   // joystick visible/activo (lo decide la escena)
 
-    this.stick = { active: false, id: null, bx: 0, by: 0, kx: 0, ky: 0, radius: 22 };
-    this.aButton = { x: 0, y: 0, r: 13, down: false, id: null };
+    this.stick = { active: false, id: null, bx: 0, by: 0, kx: 0, ky: 0, radius: 22, homeX: 0, homeY: 0 };
+    this.aButton = { x: 0, y: 0, r: 14, down: false, id: null };
+    this.sides = { stick: 'left', a: 'right' };  // configurable en Ajustes (zurdos/diestros)
 
     this.uiButtons = [];           // [{id,x,y,w,h}] registrados por la UI cada frame
     this.uiHeld = new Map();       // pointerId → id del botón que se mantiene pulsado
@@ -192,9 +203,20 @@ export class Input {
   /** Coloca el botón A dentro del área segura. */
   layout() {
     const s = this.screen;
-    const r = this.aButton.r;
-    this.aButton.x = s.w - s.safe.right - r - 10;
-    this.aButton.y = s.h - s.safe.bottom - r - 12;
+    const r = this.aButton.r, sr = this.stick.radius;
+    const st = this.stick;
+    st.homeX = this.sides.stick === 'right' ? s.w - s.safe.right - sr - 12 : s.safe.left + sr + 12;
+    st.homeY = s.h - s.safe.bottom - sr - 12;
+    this.aButton.x = this.sides.a === 'left' ? s.safe.left + r + 12 : s.w - s.safe.right - r - 12;
+    this.aButton.y = s.h - s.safe.bottom - r - 14;
+    // si los dos van al mismo lado, la A se coloca encima del joystick
+    if (this.sides.a === this.sides.stick) { this.aButton.x = st.homeX; this.aButton.y = st.homeY - sr - r - 16; }
+  }
+
+  /** Lado del joystick y del botón A ('left' | 'right'). */
+  setSides(stick, a) {
+    this.sides = { stick: stick === 'right' ? 'right' : 'left', a: a === 'left' ? 'left' : 'right' };
+    this.layout();
   }
 
   bind() {
@@ -235,8 +257,9 @@ export class Input {
       return;
     }
 
+    const slop = isTouch ? 7 : 3;   // con el dedo, zona de toque más generosa
     for (const b of this.uiButtons) {
-      if (p.x >= b.x - 3 && p.x < b.x + b.w + 3 && p.y >= b.y - 3 && p.y < b.y + b.h + 3) {
+      if (p.x >= b.x - slop && p.x < b.x + b.w + slop && p.y >= b.y - slop && p.y < b.y + b.h + slop) {
         this.uiLatch.add(b.id);
         this.uiHeld.set(e.pointerId, b.id);
         return;
@@ -244,19 +267,29 @@ export class Input {
     }
     if (isTouch) {
       const a = this.aButton;
-      if (Math.hypot(p.x - a.x, p.y - a.y) <= a.r + 8) {
+      if (Math.hypot(p.x - a.x, p.y - a.y) <= a.r + 10) {
         a.down = true; a.id = e.pointerId;
         this.p1.latch.a = true;
         return;
       }
       const s = this.stick;
-      if (this.controlsEnabled && !s.active && p.x < this.screen.w * 0.55 && p.y > this.screen.h * 0.25) {
-        const m = s.radius + 4;
-        s.active = true; s.id = e.pointerId;
-        s.bx = clamp(p.x, m + this.screen.safe.left, this.screen.w - m);
-        s.by = clamp(p.y, m, this.screen.h - m - this.screen.safe.bottom);
-        s.kx = p.x; s.ky = p.y;
-        return;
+      if (!s.active) {
+        // Siempre disponible: junto a su base fija (también en menús); y, mientras
+        // se juega, dinámico en toda la mitad inferior de su lado (GDD 4.2).
+        const near = Math.hypot(p.x - s.homeX, p.y - s.homeY) <= s.radius + 24;
+        const sideOk = this.sides.stick === 'right' ? p.x > this.screen.w * 0.45 : p.x < this.screen.w * 0.55;
+        const dynamic = this.controlsEnabled && sideOk && p.y > this.screen.h * 0.25;
+        if (near || dynamic) {
+          const m = s.radius + 4;
+          s.active = true; s.id = e.pointerId;
+          if (near) { s.bx = s.homeX; s.by = s.homeY; }
+          else {
+            s.bx = clamp(p.x, m + this.screen.safe.left, this.screen.w - m - this.screen.safe.right);
+            s.by = clamp(p.y, m, this.screen.h - m - this.screen.safe.bottom);
+          }
+          s.kx = p.x; s.ky = p.y;
+          return;
+        }
       }
     }
     this.tapLatch.push({ x: p.x, y: p.y });
@@ -293,7 +326,6 @@ export class Input {
     this.taps = this.tapLatch; this.tapLatch = [];
     this.anyPressed = this.anyLatch; this.anyLatch = false;
     for (const c of this.controllers) c.update();
-    if (!this.controlsEnabled && this.stick.active) { this.stick.active = false; this.stick.id = null; }
   }
 
   /** Consume el toque sobre un botón de la UI. */

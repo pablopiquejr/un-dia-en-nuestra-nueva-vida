@@ -22,8 +22,17 @@ export class GimnasioGame extends Minigame {
     this.layoutButtons([['mg_l', '◀'], ['mg_d', '▼'], ['mg_u', '▲'], ['mg_r', '▶']]);
   }
 
+  /** En táctil, cada carril es una zona de toque (además del joystick). */
+  uiButtons() {
+    if (!this.touch || this.phase !== 'play') return [];
+    const st = this.stageRect(this.maxW, this.maxH);
+    const laneW = Math.min(28, Math.floor((st.w - 100) / 4));
+    const lx = st.x + st.w - laneW * 4 - 12;
+    return ['mg_l', 'mg_d', 'mg_u', 'mg_r'].map((id, i) => ({ id, x: lx + i * laneW, y: st.y, w: laneW, h: st.h }));
+  }
+
   help() {
-    return [this.touch ? 'Toca el botón de cada flecha justo cuando llegue a la línea dorada.' : 'Pulsa la flecha (o W/A/S/D) justo cuando llegue a la línea dorada.',
+    return [this.touch ? 'Toca el carril de cada flecha (o mueve el joystick) justo cuando llegue a la línea dorada.' : 'Pulsa la flecha (o W/A/S/D) justo cuando llegue a la línea dorada.',
       'Empieza suave y cada ejercicio acelera un poquito. Pablo te anima.'];
   }
 

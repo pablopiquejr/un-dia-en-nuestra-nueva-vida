@@ -31,7 +31,7 @@ export class CoworkingGame extends Minigame {
   }
 
   help() {
-    return [this.touch ? 'Lee cada cláusula y decide: «Cumple» o «Riesgo».' : 'Lee cada cláusula y decide: → / D «Cumple» · ← / A «Riesgo».',
+    return [this.touch ? 'Lee cada cláusula: toca a la derecha (o joystick →) si «Cumple» y a la izquierda (←) si es «Riesgo».' : 'Lee cada cláusula y decide: → / D «Cumple» · ← / A «Riesgo».',
       'Cada contrato llega con un poquito menos de tiempo. Pablo prepara sus clases al lado.'];
   }
 
@@ -63,6 +63,8 @@ export class CoworkingGame extends Minigame {
     let pick = null;
     if (p1.take('right') || this.tapped('mg_right')) pick = true;
     if (p1.take('left') || this.tapped('mg_left')) pick = false;
+    const tap = this.input.takeTap();
+    if (tap && pick === null) pick = tap.x >= this.screen.w / 2;
     if (pick === null && this.cardT > this.limit) pick = 'time';
     if (pick !== null) {
       const ok = pick === card.ok;
@@ -126,7 +128,7 @@ export class CoworkingGame extends Minigame {
       Font.draw(ctx, stamp, cx + cw - 8, cy + ch - 14, col, { align: 'right', shadow: '#ffffff' });
       if (card.note && ok) Font.draw(ctx, card.note, cx + 7, cy + ch - 14, '#8a3a5c');
     }
-    if (!this.touch) {
+    {
       Font.draw(ctx, '← Riesgo', cx - 4, cy + ch + 4, '#a63a3a', { align: 'left' });
       Font.draw(ctx, 'Cumple →', cx + cw + 4, cy + ch + 4, '#3d8b5f', { align: 'right' });
     }

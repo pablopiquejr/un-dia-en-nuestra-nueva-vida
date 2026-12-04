@@ -9,6 +9,9 @@ import { Snow } from '../systems/particles.js';
 import { panel } from '../systems/dialogue.js';
 import { getCharacterSprites } from '../art/characters.js';
 import { icon } from '../ui/icons.js';
+import { Menu } from '../ui/menu.js';
+import { settingsPage, installApp } from '../ui/settings.js';
+import { Install } from '../ui/install.js';
 
 export class TitleScene {
   constructor(game) {
@@ -20,6 +23,7 @@ export class TitleScene {
     this.sel = 0;
     this.confirm = false;
     this.rects = [];
+    this.menu = new Menu(this.screen, this.input);
   }
 
   enter() {
@@ -28,6 +32,10 @@ export class TitleScene {
     this.confirm = false;
     this.hasSave = Save.hasGame();
     this.items = this.hasSave ? ['Continuar', 'Nueva partida'] : ['Empezar'];
+    // Ajustes (controles, sonido) e instalar la app, disponibles desde el principio
+    this.items.push('Ajustes');
+    if (!Install.standalone()) this.items.push('Instalar la app');
+    this.menu.close();
     Music.play('titulo', 1.2);
     this.game.setFade(1);
     this.game.fadeTo(0, 0.9);
@@ -37,10 +45,16 @@ export class TitleScene {
     this.t += dt;
     this.snow.update(dt);
     const p1 = this.input.p1;
-    const buttons = [{ id: 'sound', x: this.screen.w - this.screen.safe.right - 20, y: this.screen.safe.top + 4, w: 16, h: 16 }];
+    const bx = this.screen.w - this.screen.safe.right - 20, by = this.screen.safe.top + 4;
+    const buttons = [
+      { id: 'settings', x: bx, y: by, w: 16, h: 16 },
+      { id: 'sound', x: bx - 19, y: by, w: 16, h: 16 },
+    ];
     this.buttons = buttons;
     this.input.setUiButtons(buttons);
     if (this.input.takeUi('sound')) this.game.toggleMute();
+    if (this.input.takeUi('settings')) { if (this.menu.open) this.menu.close(); else { Audio.sfx('select'); settingsPage(this.game, this.menu); } }
+    if (this.menu.open) { this.menu.update(dt); return; }
     const items = this.confirm ? ['Sí, empezar de cero', 'No'] : this.items;
     if (p1.take('up')) { this.sel = (this.sel + items.length - 1) % items.length; Audio.sfx('select'); }
     if (p1.take('down')) { this.sel = (this.sel + 1) % items.length; Audio.sfx('select'); }
@@ -57,6 +71,8 @@ export class TitleScene {
     Audio.sfx('confirm');
     if (label === 'Nueva partida') { this.confirm = true; this.sel = 1; return; }
     if (label === 'No') { this.confirm = false; this.sel = 0; return; }
+    if (label === 'Ajustes') { settingsPage(this.game, this.menu); return; }
+    if (label === 'Instalar la app') { installApp(this.menu); return; }
     await this.game.fadeTo(1, 0.6);
     if (label === 'Continuar') this.game.go('play', 'continuar', Save.load());
     else this.game.go('play', 'nueva');
@@ -132,8 +148,9 @@ export class TitleScene {
 
     // Menú (entre el título y el edificio)
     const items = this.confirm ? ['Sí, empezar de cero', 'No'] : this.items;
+    const rowH = this.input.touchMode ? 20 : 14;   // con el dedo, filas más altas
     const mw = Math.max(...items.map((i) => Font.measure(i))) + 28;
-    const mh = items.length * 14 + 8 + (this.confirm ? 13 : 0);
+    const mh = items.length * rowH + 8 + (this.confirm ? 13 : 0);
     const mx = Math.round((s.w - mw) / 2);
     const my = Math.max(titleBottom + 4, Math.min(by - mh - 10, titleBottom + 26));
     if (t > 0.4) {
@@ -142,11 +159,12 @@ export class TitleScene {
       if (this.confirm) { Font.draw(ctx, '¿Borrar la partida?', mx + mw / 2, iy, '#f7a8c4', { align: 'center' }); iy += 13; }
       this.rects = [];
       items.forEach((it, i) => {
-        this.rects.push({ x: mx, y: iy - 2, w: mw, h: 14 });
+        this.rects.push({ x: mx - 6, y: iy - 2, w: mw + 12, h: rowH });
         const sel = i === this.sel;
-        if (sel) Font.draw(ctx, '▶', mx + 7 + (Math.floor(t * 4) % 2), iy, PAL.gold);
-        Font.draw(ctx, it, mx + 17, iy, sel ? '#fff3c8' : '#d9cbb6');
-        iy += 14;
+        const ty = iy + Math.floor((rowH - 14) / 2);
+        if (sel) Font.draw(ctx, '▶', mx + 7 + (Math.floor(t * 4) % 2), ty, PAL.gold);
+        Font.draw(ctx, it, mx + 17, ty, sel ? '#fff3c8' : '#d9cbb6');
+        iy += rowH;
       });
     }
     const hint = this.input.touchMode ? 'Toca una opción' : this.input.lastDevice === 'gamepad' ? 'Mando: stick + A · Menú: pausa' : 'Flechas/WASD + Espacio · Esc: pausa';
@@ -155,8 +173,9 @@ export class TitleScene {
     // botón de sonido
     for (const b of this.buttons || []) {
       panel(ctx, b.x, b.y, b.w, b.h, true);
-      const ic = icon(Audio.muted ? 'soundOff' : 'soundOn');
+      const ic = b.id === 'settings' ? icon('menu') : icon(Audio.muted ? 'soundOff' : 'soundOn');
       ctx.drawImage(ic, b.x + Math.floor((b.w - ic.width) / 2), b.y + Math.floor((b.h - ic.height) / 2));
     }
+    this.menu.render(ctx);
   }
 }

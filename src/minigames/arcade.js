@@ -14,7 +14,7 @@ export class ArcadeGame extends Minigame {
   }
 
   help() {
-    return [this.touch ? 'Cambia de carril con ◀ ▶. Esquiva el tráfico y recoge latas de frijoles.' : 'Cambia de carril con ← → (o A/D). Esquiva el tráfico y recoge latas de frijoles.',
+    return [this.touch ? 'Cambia de carril con el joystick (o tocando a cada lado). Esquiva el tráfico y recoge latas de frijoles.' : 'Cambia de carril con ← → (o A/D). Esquiva el tráfico y recoge latas de frijoles.',
       'Cada vez va más rápido. Si chocas solo frenas: ¡aquí no hay game over!'];
   }
 

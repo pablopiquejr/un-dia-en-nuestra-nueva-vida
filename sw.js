@@ -1,7 +1,7 @@
 // Service worker: red primero (siempre la última versión si hay conexión) y,
 // si no hay red, lo guardado en caché (se puede jugar sin conexión).
 // Sube VERSION al publicar cambios grandes.
-const VERSION = 'undia-v4';
+const VERSION = 'undia-v5';
 
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/favicon.png',
@@ -19,9 +19,10 @@ const SHELL = [
   './src/scripts/day.js', './src/scripts/epilogue.js', './src/scripts/kibu.js', './src/scripts/prologue.js',
   './src/scripts/talk.js', './src/systems/clock.js', './src/systems/dialogue.js',
   './src/systems/director.js', './src/systems/lighting.js', './src/systems/particles.js', './src/ui/hud.js',
-  './src/ui/icons.js', './src/ui/menu.js', './src/ui/screens.js', './src/ui/share.js',
-  './src/world/camera.js', './src/world/layout.js', './src/world/maps.js', './src/world/nav.js',
-  './src/world/objects.js', './src/world/world.js',
+  './src/ui/icons.js', './src/ui/install.js', './src/ui/menu.js', './src/ui/screens.js',
+  './src/ui/settings.js', './src/ui/share.js', './src/ui/touch.js', './src/world/camera.js',
+  './src/world/layout.js', './src/world/maps.js', './src/world/nav.js', './src/world/objects.js',
+  './src/world/world.js',
 ];
 
 self.addEventListener('install', (event) => {

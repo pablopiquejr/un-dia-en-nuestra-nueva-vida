@@ -55,7 +55,7 @@ export class ShareOverlay {
       ? 'Versión local: en el iPhone funciona con la misma wifi. Publica el juego (ver README) para que el QR funcione en cualquier sitio.'
       : 'Escanéalo con la cámara del iPhone. Después: Compartir → «Añadir a pantalla de inicio» para jugar a pantalla completa.';
     const noteLines = Font.wrap(note, w - 20);
-    const textH = 18 + urlLines.length * Font.LINE + noteLines.length * Font.LINE + 34;
+    const textH = 18 + urlLines.length * Font.LINE + noteLines.length * Font.LINE + 38;
     const qrMax = Math.max(60, Math.min(w - 40, avail - textH));
     const n = this.qr ? this.qr.size + 8 : 1;
     const scale = Math.max(1, Math.floor(qrMax / n));
@@ -72,14 +72,16 @@ export class ShareOverlay {
     cy += 2;
     noteLines.forEach((l) => { Font.draw(ctx, l, x + 10, cy, '#a596b5'); cy += Font.LINE; });
     // botones
-    const bw = Math.floor((w - 30) / 2), by = y + h - 19;
+    const bh = this.input.touchMode ? 18 : 14;
+    const bw = Math.floor((w - 30) / 2), by = y + h - bh - 5;
     this.buttons = [
-      { id: 'share_copy', x: x + 10, y: by, w: bw, h: 14 },
-      { id: 'share_close', x: x + 20 + bw, y: by, w: bw, h: 14 },
+      { id: 'share_copy', x: x + 10, y: by, w: bw, h: bh },
+      { id: 'share_close', x: x + 20 + bw, y: by, w: bw, h: bh },
     ];
-    panel(ctx, x + 10, by, bw, 14, true);
-    panel(ctx, x + 20 + bw, by, bw, 14, true);
-    Font.draw(ctx, this.copied > 0 ? '¡Copiado!' : 'Copiar enlace', x + 10 + bw / 2, by + 2, this.copied > 0 ? PAL.gold : '#e3d5c2', { align: 'center' });
-    Font.draw(ctx, 'Cerrar', x + 20 + bw + bw / 2, by + 2, '#e3d5c2', { align: 'center' });
+    panel(ctx, x + 10, by, bw, bh, true);
+    panel(ctx, x + 20 + bw, by, bw, bh, true);
+    const ly = by + Math.floor((bh - 10) / 2);
+    Font.draw(ctx, this.copied > 0 ? '¡Copiado!' : 'Copiar enlace', x + 10 + bw / 2, ly, this.copied > 0 ? PAL.gold : '#e3d5c2', { align: 'center' });
+    Font.draw(ctx, 'Cerrar', x + 20 + bw + bw / 2, ly, '#e3d5c2', { align: 'center' });
   }
 }

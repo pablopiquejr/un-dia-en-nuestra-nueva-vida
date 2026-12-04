@@ -217,14 +217,15 @@ export class LetterScene {
     if (this.stage === 'menu') {
       const items = ['Volver a vivir el día', 'Leer la carta otra vez', 'Ir a la pantalla de inicio'];
       const mw = Math.max(...items.map((i) => Font.measure(i))) + 26;
-      const mh = items.length * 14 + 8;
+      const rowH = this.input.touchMode ? 20 : 14;
+      const mh = items.length * rowH + 8;
       const mx = Math.round((s.w - mw) / 2);
       const my = Math.min(y + h - mh - 6, s.h - s.safe.bottom - mh - 6);
       panel(ctx, mx, my, mw, mh);
       this.rects = [];
       items.forEach((it, i) => {
-        const iy = my + 5 + i * 14;
-        this.rects.push({ x: mx, y: iy - 2, w: mw, h: 14 });
+        const iy = my + 5 + i * rowH + Math.floor((rowH - 14) / 2);
+        this.rects.push({ x: mx - 6, y: my + 3 + i * rowH, w: mw + 12, h: rowH });
         const sel = i === this.sel;
         if (sel) Font.draw(ctx, '▶', mx + 6, iy, PAL.gold);
         Font.draw(ctx, it, mx + 16, iy, sel ? '#fff3c8' : '#d9cbb6');

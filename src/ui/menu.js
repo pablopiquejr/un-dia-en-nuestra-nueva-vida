@@ -27,6 +27,7 @@ export class Menu {
 
   activate(item) {
     if (!item || item.separator) return;
+    if (item.back) { this.back(); return; }
     Audio.sfx('confirm');
     if (!item.keep) this.close();
     item.action && item.action();
@@ -65,7 +66,7 @@ export class Menu {
     const s = this.screen;
     ctx.fillStyle = 'rgba(16,12,22,0.62)';
     ctx.fillRect(0, 0, s.w, s.h);
-    const rowH = 13;
+    const rowH = this.input.touchMode ? 20 : 13;   // con el dedo, filas más altas
     const sizeOf = (it) => (it.separator ? 5 : rowH);
     const itemW = Math.max(...page.items.map((i) => (i.separator ? 0 : Font.measure(this.label(i)))));
     const w = Math.min(s.w - 12, Math.max(itemW + 30, Font.measure(page.title) + 24, 140));
@@ -100,8 +101,9 @@ export class Menu {
       const visible = cy - 2 >= listY - 2 && cy + rowH - 2 <= listY - 2 + listH;
       this.rects.push(visible ? { x: x + 4, y: cy - 2, w: w - 8, h: rowH } : { x: 0, y: 0, w: 0, h: 0 });
       if (sel) R(ctx, x + 4, cy - 2, w - 8, rowH, 'rgba(246,196,83,0.16)');
-      if (sel) Font.draw(ctx, '▶', x + 8 + (Math.floor(this.time * 4) % 2), cy, PAL.gold);
-      Font.draw(ctx, this.label(it), x + 18, cy, sel ? '#fff3c8' : (it.dim ? '#a596b5' : '#e3d5c2'));
+      const ty = cy + Math.floor((rowH - 13) / 2);
+      if (sel) Font.draw(ctx, '▶', x + 8 + (Math.floor(this.time * 4) % 2), ty, PAL.gold);
+      Font.draw(ctx, this.label(it), x + 18, ty, sel ? '#fff3c8' : (it.dim ? '#a596b5' : '#e3d5c2'));
       cy += rowH;
     });
     ctx.restore();

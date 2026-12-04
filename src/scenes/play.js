@@ -21,6 +21,7 @@ import { Hud, drawPrompt } from '../ui/hud.js';
 import { Menu } from '../ui/menu.js';
 import { TvOverlay, LaptopOverlay, PcOverlay } from '../ui/screens.js';
 import { ShareOverlay } from '../ui/share.js';
+import { settingsPage } from '../ui/settings.js';
 import { hotspotsFor, COLLECTIBLES } from '../data/interactions.js';
 import { runPrologue, onPrologueRoom } from '../scripts/prologue.js';
 import { runWakeUp, runLunch, checkDayEvents } from '../scripts/day.js';
@@ -488,10 +489,7 @@ export class PlayScene {
     const items = [{ label: 'Continuar', action: () => {} }];
     if (this.overlay && this.overlay.abort) items.push({ label: 'Salir del minijuego', action: () => this.overlay && this.overlay.abort && this.overlay.abort() });
     items.push(
-      { label: () => `Sonido: ${Audio.muted ? 'NO' : 'SÍ'}`, keep: true, action: () => this.game.toggleMute() },
-      { label: () => `Música: ${this.game.settings.music === false ? 'NO' : 'SÍ'}`, keep: true, action: () => this.game.toggleMusic() },
-      { label: () => `Volumen: ${Math.round((this.game.settings.volume || 0.8) * 100)} %`, keep: true, action: () => this.game.cycleVolume() },
-      { label: () => `Modo sofá: ${COOP_LABEL[this.input.coop] || 'NO'}`, keep: true, action: () => this.cycleCoop() },
+      { label: 'Ajustes (sonido, controles, instalar)…', keep: true, action: () => settingsPage(this.game, this.menu, { coop: { label: () => `Modo sofá: ${COOP_LABEL[this.input.coop] || 'NO'}`, action: () => this.cycleCoop() } }) },
     );
     if (!this.overlay) items.push({ label: 'Compartir el juego (QR)', action: () => { this.overlay = new ShareOverlay(this.screen, this.input); } });
     items.push(
@@ -519,7 +517,7 @@ export class PlayScene {
     this.menu.push({
       title: 'Controles',
       items: [
-        line('iPhone: joystick a la izquierda · botón A a la derecha'),
+        line('Móvil: joystick y botón A (se pueden cambiar de lado)'),
         line('Teclado: WASD o flechas · Espacio / E: acción'),
         line('Shift: correr · Esc: pausa · F2 / º: atajos'),
         line('Mando: stick + A · Start: pausa'),
@@ -528,9 +526,9 @@ export class PlayScene {
         line('Ladrar: Enter, U, clic derecho o B · Tab: auto'),
         line('Modo sofá · turnos: J2 elige con I/K y O'),
         { separator: true },
-        { label: 'Volver', action: () => {} },
+        { label: 'Volver', back: true },
       ],
-      footer: 'Cada franja horaria cambia la música',
+      footer: 'Ajustes: cambia de lado el joystick o el botón A',
     });
   }
 
@@ -888,7 +886,6 @@ export class PlayScene {
     if (this.overlay) this.overlay.render(ctx);
     this.dialogue.render(ctx);
     if (this.game.fade.a < 0.01) this.hud.renderTitle(ctx);
-    this.hud.renderTouch(ctx, { showStick: canControl, showA: canControl, pulse: !!this.hotspot });
     this.menu.render(ctx);
   }
 
