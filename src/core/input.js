@@ -1,4 +1,4 @@
-// Entrada unificada: teclado, táctil (joystick dinámico + botón A), ratón y mando.
+// Entrada unificada: teclado, táctil (cruceta de 8 direcciones + botón A), ratón y mando.
 // Cada jugador es un "Controller" con su propio mapa de teclas; así el modo
 // cooperativo de Kibu (Fase 2) solo tendrá que añadir un segundo Controller.
 import { clamp } from './util.js';
@@ -50,7 +50,8 @@ export class Controller {
     this.prevHeld = {};
     this.latch = {};
     this.axis = { x: 0, y: 0, mag: 0 };
-    this.stickDirs = {};     // el stick también navega menús y minijuegos (con histéresis)
+    this.stickDirs = {};
+    this.repeatAt = {};     // el stick también navega menús y minijuegos (con histéresis)
     this.prevStick = {};
   }
 
@@ -96,21 +97,22 @@ export class Controller {
     }
 
     if (this.useTouch && this.input.aButton.down) held.a = true;
-    // el joystick táctil también navega menús, diálogos y minijuegos (con histéresis)
-    if (this.useTouch && this.input.stick.active) {
-      const st = this.input.stick;
-      const tx = (st.kx - st.bx) / st.radius, ty = (st.ky - st.by) / st.radius;
-      const th = (v, prev) => (prev ? Math.abs(v) > 0.3 : Math.abs(v) > 0.55);
-      if (tx < 0 && th(tx, this.prevStick.left)) stick.left = true;
-      if (tx > 0 && th(tx, this.prevStick.right)) stick.right = true;
-      if (ty < 0 && th(ty, this.prevStick.up)) stick.up = true;
-      if (ty > 0 && th(ty, this.prevStick.down)) stick.down = true;
-    }
+    // Cruceta táctil de 8 direcciones (incluye diagonales): mueve a Helen y navega
+    // menús, diálogos y minijuegos como una cruceta de consola.
+    const pad = this.useTouch ? this.input.padDirs() : null;
+    if (pad) for (const d of pad.dirs) held[d] = true;
 
+    const now = performance.now();
     const pressed = {};
     for (const b of BUTTONS) {
       if ((held[b] && !this.prevHeld[b]) || this.latch[b]) pressed[b] = true;
       if (stick[b] && !this.prevStick[b] && !held[b]) pressed[b] = true;
+      // repetición al mantener una dirección (para recorrer menús largos)
+      const dirHeld = (held[b] || stick[b]) && (b === 'up' || b === 'down' || b === 'left' || b === 'right');
+      if (dirHeld) {
+        if (!this.repeatAt[b]) this.repeatAt[b] = now + 420;
+        else if (now >= this.repeatAt[b]) { pressed[b] = true; this.repeatAt[b] = now + 130; }
+      } else this.repeatAt[b] = 0;
     }
     this.prevStick = stick;
     this.latch = {};
@@ -131,14 +133,6 @@ export class Controller {
       const l = Math.hypot(gx, gy);
       x = gx / l; y = gy / l;
       mag = clamp((l - 0.25) / 0.65, 0.35, 1);
-    } else if (this.useTouch && this.input.stick.active) {
-      const s = this.input.stick;
-      const dx = s.kx - s.bx, dy = s.ky - s.by;
-      const l = Math.hypot(dx, dy);
-      if (l > s.radius * 0.22) {
-        x = dx / l; y = dy / l;
-        mag = clamp(l / s.radius, 0.35, 1);
-      }
     }
     this.axis = { x, y, mag };
   }
@@ -163,7 +157,7 @@ export class Input {
     this.touchMode = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
     this.controlsEnabled = true;   // joystick visible/activo (lo decide la escena)
 
-    this.stick = { active: false, id: null, bx: 0, by: 0, kx: 0, ky: 0, radius: 22, homeX: 0, homeY: 0 };
+    this.stick = { active: false, id: null, bx: 0, by: 0, kx: 0, ky: 0, radius: 24, homeX: 0, homeY: 0 };  // cruceta
     this.aButton = { x: 0, y: 0, r: 14, down: false, id: null };
     this.sides = { stick: 'left', a: 'right' };  // configurable en Ajustes (zurdos/diestros)
 
@@ -211,6 +205,17 @@ export class Input {
     this.aButton.y = s.h - s.safe.bottom - r - 14;
     // si los dos van al mismo lado, la A se coloca encima del joystick
     if (this.sides.a === this.sides.stick) { this.aButton.x = st.homeX; this.aButton.y = st.homeY - sr - r - 16; }
+  }
+
+  /** Direcciones de la cruceta táctil (8 sectores: incluye diagonales). */
+  padDirs() {
+    const s = this.stick;
+    if (!s.active) return null;
+    const dx = s.kx - s.bx, dy = s.ky - s.by;
+    if (Math.hypot(dx, dy) < s.radius * 0.28) return { dirs: [], sector: -1 };
+    const sector = ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8; // 0 = derecha, 2 = abajo
+    const DIRS = [['right'], ['right', 'down'], ['down'], ['down', 'left'], ['left'], ['left', 'up'], ['up'], ['up', 'right']];
+    return { dirs: DIRS[sector], sector };
   }
 
   /** Lado del joystick y del botón A ('left' | 'right'). */
@@ -273,23 +278,12 @@ export class Input {
         return;
       }
       const s = this.stick;
-      if (!s.active) {
-        // Siempre disponible: junto a su base fija (también en menús); y, mientras
-        // se juega, dinámico en toda la mitad inferior de su lado (GDD 4.2).
-        const near = Math.hypot(p.x - s.homeX, p.y - s.homeY) <= s.radius + 24;
-        const sideOk = this.sides.stick === 'right' ? p.x > this.screen.w * 0.45 : p.x < this.screen.w * 0.55;
-        const dynamic = this.controlsEnabled && sideOk && p.y > this.screen.h * 0.25;
-        if (near || dynamic) {
-          const m = s.radius + 4;
-          s.active = true; s.id = e.pointerId;
-          if (near) { s.bx = s.homeX; s.by = s.homeY; }
-          else {
-            s.bx = clamp(p.x, m + this.screen.safe.left, this.screen.w - m - this.screen.safe.right);
-            s.by = clamp(p.y, m, this.screen.h - m - this.screen.safe.bottom);
-          }
-          s.kx = p.x; s.ky = p.y;
-          return;
-        }
+      // Cruceta fija (siempre en el mismo sitio, también en menús)
+      if (!s.active && Math.hypot(p.x - s.homeX, p.y - s.homeY) <= s.radius + 16) {
+        s.active = true; s.id = e.pointerId;
+        s.bx = s.homeX; s.by = s.homeY;
+        s.kx = p.x; s.ky = p.y;
+        return;
       }
     }
     this.tapLatch.push({ x: p.x, y: p.y });

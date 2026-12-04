@@ -32,7 +32,7 @@ export class GimnasioGame extends Minigame {
   }
 
   help() {
-    return [this.touch ? 'Toca el carril de cada flecha (o mueve el joystick) justo cuando llegue a la línea dorada.' : 'Pulsa la flecha (o W/A/S/D) justo cuando llegue a la línea dorada.',
+    return [this.touch ? 'Toca el carril de cada flecha (o usa la cruceta) justo cuando llegue a la línea dorada.' : 'Pulsa la flecha (o W/A/S/D) justo cuando llegue a la línea dorada.',
       'Empieza suave y cada ejercicio acelera un poquito. Pablo te anima.'];
   }
 

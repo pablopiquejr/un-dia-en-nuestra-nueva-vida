@@ -118,7 +118,7 @@ export class Game {
       ctx.fillRect(0, 0, this.screen.w, this.screen.h);
       if (this.scene && this.scene.renderAboveFade) this.scene.renderAboveFade(ctx);
     }
-    // joystick y botón A siempre visibles en táctil (encima de todo)
+    // cruceta y botón A siempre visibles en táctil (encima de todo)
     const sc = this.scene;
     drawTouchControls(ctx, this.input, this.time, {
       pulse: !!(sc && sc.hotspot && sc.canControl && sc.canControl()),

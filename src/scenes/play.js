@@ -517,7 +517,7 @@ export class PlayScene {
     this.menu.push({
       title: 'Controles',
       items: [
-        line('Móvil: joystick y botón A (se pueden cambiar de lado)'),
+        line('Móvil: cruceta y botón A (se pueden cambiar de lado)'),
         line('Teclado: WASD o flechas · Espacio / E: acción'),
         line('Shift: correr · Esc: pausa · F2 / º: atajos'),
         line('Mando: stick + A · Start: pausa'),
@@ -528,7 +528,7 @@ export class PlayScene {
         { separator: true },
         { label: 'Volver', back: true },
       ],
-      footer: 'Ajustes: cambia de lado el joystick o el botón A',
+      footer: 'Ajustes: cambia de lado la cruceta o el botón A',
     });
   }
 
