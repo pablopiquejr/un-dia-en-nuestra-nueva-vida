@@ -7,6 +7,7 @@
 //   col:   colisión propia (si no, la huella si solid=true)
 //   light: luz nocturna { dx, dy, r, color }
 import * as F from '../art/furniture.js';
+import * as A from '../art/areas.js';
 
 export const OBJECT_DEFS = [
   // ------------------------------------------------------------ fijos
@@ -19,6 +20,8 @@ export const OBJECT_DEFS = [
   { id: 'showerTray', group: 'builtin', layer: 'floor', art: F.showerTray, x: 171, y: 500, w: 49, h: 22 },
   { id: 'showerScreen', group: 'builtin', art: F.showerScreen, x: 171, y: 499, w: 26, h: 2, solid: true, col: { x: 171, y: 498, w: 26, h: 3 } },
   { id: 'landingMat', group: 'builtin', layer: 'floor', art: () => F.doormat('lines'), x: 238, y: 351, w: 18, h: 12 },
+  { id: 'xmasTerr', group: 'navidad', art: () => A.xmasTree(), x: 206, y: 122, w: 10, h: 4, light: { dx: 5, dy: -16, r: 34, color: '#ffd98a', i: 0.9 } },
+  { id: 'xmasSalon', group: 'navidad', art: () => A.xmasTree(), x: 184, y: 236, w: 10, h: 4, light: { dx: 5, dy: -16, r: 34, color: '#ffd98a', i: 0.9 } },
   { id: 'landingPlant', group: 'builtin', art: () => F.plantBig(1), x: 286, y: 384, w: 8, h: 6, solid: true },
 
   // ------------------------------------------------------------ muebles (montaje)

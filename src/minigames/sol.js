@@ -1,21 +1,25 @@
 // Tomar el sol en la terraza (tipo «rompeladrillos», pero sin rebotes): el sol
-// lanza rayos que rompen las nubes y caen; mueve la toalla de Pablo para
-// atraparlos y que coja color. Los que se escapan caen sobre Helen... que,
-// haga lo que haga, acaba roja como una gamba (y luego no coge nada de moreno).
+// lanza rayos que rompen las nubes y caen; Helen mueve su toalla para atraparlos.
+// Haga lo que haga, acaba roja como una gamba (y luego no coge nada de moreno),
+// mientras Pablo, que ni se echa crema, se pone moreno.
+// En el modo infinito navideño, en vez de rayos de sol se cazan copos de nieve.
 import { Minigame, bar, R, P, Font, PAL, Audio } from './base.js';
 import { getCharacterSprites } from '../art/characters.js';
 import { rand, clamp } from '../core/util.js';
 import { disc } from '../art/pixels.js';
 
 export class SolGame extends Minigame {
-  constructor(S) {
-    super(S, { id: 'sol', title: 'Tomar el sol en la terraza', subtitle: 'Atrapa los rayos para Pablo', minutes: 60, length: 45 });
+  constructor(S, opts = {}) {
+    const snow = !!opts.snow;
+    super(S, { id: snow ? 'copos' : 'sol', title: snow ? 'Cazar copos de nieve' : 'Tomar el sol en la terraza', subtitle: snow ? 'Navidad en la terraza' : 'Atrapa los rayos de sol', minutes: 60, length: 45 });
+    this.snow = snow;
     this.maxW = 240; this.maxH = 240;
   }
 
   help() {
-    return [this.touch ? 'Mueve la toalla de Pablo con el joystick y atrapa los rayos de sol que atraviesan las nubes.' : 'Mueve la toalla de Pablo con ← → (o A/D) y atrapa los rayos de sol que atraviesan las nubes.',
-      'Cada rayo rompe la nube que toca. Los que se escapan... van para Helen.'];
+    const what = this.snow ? 'los copos de nieve' : 'los rayos de sol';
+    return [this.touch ? `Mueve la toalla de Helen con el joystick y atrapa ${what} que atraviesan las nubes.` : `Mueve la toalla de Helen con ← → (o A/D) y atrapa ${what} que atraviesan las nubes.`,
+      this.snow ? 'Cada copo deshace la nube que toca. ¡Abrígate!' : 'Cada rayo rompe la nube que toca. ¿Crema? ¿Qué crema?'];
   }
 
   start() {
@@ -64,17 +68,16 @@ export class SolGame extends Minigame {
         r.done = true;
         this.caught++;
         this.tan = Math.min(1, this.tan + 0.045);
+        this.red = Math.min(1, this.red + 0.03);
         const center = Math.abs(r.x - this.px) < this.width / 6;
         this.score += center ? 12 : 8;
         Audio.sfx(center ? 'perfect' : 'good');
-        if (this.caught % 6 === 0) this.pop('¡Pablo se pone moreno!', PAL.gold);
+        if (this.caught % 6 === 0) this.pop(this.snow ? '¡Copo atrapado!' : '¡Helen se está poniendo roja!', this.snow ? '#ffffff' : '#f7a8c4');
       }
       if (!r.done && r.y > 0.98) {
         r.done = true;
         this.missed++;
-        this.red = Math.min(1, this.red + 0.07);
         Audio.sfx('tick');
-        if (this.missed % 5 === 1) this.pop('¡Helen, ponte crema!', '#f7a8c4');
       }
     }
     for (const c of this.clouds) c.puff = Math.max(0, c.puff - dt);
@@ -84,20 +87,26 @@ export class SolGame extends Minigame {
 
   headerRight() { return `Rayos ${this.caught || 0} · ${Math.max(0, Math.ceil(this.length - this.pt))} s`; }
   computeStars() { return this.caught >= 40 ? 3 : this.caught >= 22 ? 2 : 1; }
-  resultText() { return [`${this.caught} rayos para Pablo: ¡moreno de playa!`, 'Helen: roja como una gamba (y mañana, igual de blanca).']; }
+  resultText() {
+    if (this.snow) return [`${this.caught} copos de nieve atrapados`, 'Helen: con la nariz roja... ¡de frío!'];
+    return [`${this.caught} rayos de sol atrapados`, 'Helen: roja como una gamba (y mañana, igual de blanca).'];
+  }
 
   draw(ctx, st) {
     const t = this.t;
     const g = ctx.createLinearGradient(0, st.y, 0, st.y + st.h);
-    g.addColorStop(0, '#4aa9ef'); g.addColorStop(1, '#c4eafc');
+    if (this.snow) { g.addColorStop(0, '#7f8fb0'); g.addColorStop(1, '#d9e2ef'); }
+    else { g.addColorStop(0, '#4aa9ef'); g.addColorStop(1, '#c4eafc'); }
     ctx.fillStyle = g; ctx.fillRect(st.x, st.y, st.w, st.h);
     const X = (k) => Math.round(st.x + k * st.w), Y = (k) => Math.round(st.y + k * st.h);
-    // el sol con cara
+    // el sol con cara (en Navidad, una nube gorda de nieve)
     const sx = X(0.5), sy = Y(0.09);
+    if (this.snow) { disc(ctx, sx - 8, sy, 9, '#f3f6fa'); disc(ctx, sx + 6, sy - 2, 11, '#ffffff'); disc(ctx, sx + 16, sy + 2, 7, '#eef2f7'); } else {
     disc(ctx, sx, sy, 13, 'rgba(255,240,150,0.35)');
     disc(ctx, sx, sy, 9, '#ffd84a');
     P(ctx, sx - 3, sy - 2, PAL.ink); P(ctx, sx + 3, sy - 2, PAL.ink); R(ctx, sx - 2, sy + 3, 5, 1, PAL.ink);
     for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + t; R(ctx, Math.round(sx + Math.cos(a) * 14), Math.round(sy + Math.sin(a) * 14), 2, 2, '#ffd84a'); }
+    }
     // nubes (los «ladrillos»)
     for (const c of this.clouds || []) {
       if (c.hp <= 0 && c.puff <= 0) continue;
@@ -111,25 +120,24 @@ export class SolGame extends Minigame {
     // rayos de sol
     for (const r of this.rays || []) {
       const x = X(r.x), y = Y(r.y);
-      R(ctx, x - 1, y - 5, 3, 8, '#ffb300');
-      R(ctx, x, y - 4, 1, 6, '#fff3a0');
+      if (this.snow) { R(ctx, x - 2, y, 5, 1, '#ffffff'); R(ctx, x, y - 2, 1, 5, '#ffffff'); P(ctx, x - 1, y - 1, '#dfe9f5'); P(ctx, x + 1, y + 1, '#dfe9f5'); }
+      else { R(ctx, x - 1, y - 5, 3, 8, '#ffb300'); R(ctx, x, y - 4, 1, 6, '#fff3a0'); }
     }
     // terraza
     R(ctx, st.x, Y(0.92), st.w, st.h - Math.round(st.h * 0.92), '#ddd0bc');
-    // toalla de Pablo (la «pala»), con él tumbado encima
+    // toalla de Helen (la «pala»), con ella tumbada encima
     const tw = Math.round(this.width * st.w), tx = X(this.px) - Math.round(tw / 2), ty = Y(0.88);
     R(ctx, tx - 1, ty - 1, tw + 2, 9, PAL.ink);
-    R(ctx, tx, ty, tw, 7, '#e4f21c');
-    for (let k = tx + 2; k < tx + tw - 2; k += 6) R(ctx, k, ty, 2, 7, '#c9d60f');
-    const ps = getCharacterSprites('pablo', this.tan > 0.5 ? 'moreno' : null);
-    ctx.drawImage(ps.portrait, tx + 2, ty - 12);
-    // Helen en su tumbona, cada vez más roja
+    R(ctx, tx, ty, tw, 7, this.snow ? '#e0475b' : '#2f6fd0');
+    for (let k = tx + 2; k < tx + tw - 2; k += 6) R(ctx, k, ty, 2, 7, this.snow ? '#ffffff' : '#7fb0ee');
     const hs = getCharacterSprites('helen', this.red > 0.35 ? 'roja' : null);
-    const hx = st.x + st.w - 22, hy = Y(0.92) - 30;
-    ctx.drawImage(hs.portrait, hx, hy);
-    bar(ctx, st.x + 6, st.y + st.h - 9, 60, 5, this.tan || 0, '#c8865a');
-    bar(ctx, st.x + st.w - 66, st.y + st.h - 9, 60, 5, this.red || 0, '#e0475b');
-    Font.draw(ctx, 'moreno', st.x + 6, st.y + st.h - 19, '#5a4870');
-    Font.draw(ctx, 'rojez', st.x + st.w - 6, st.y + st.h - 19, '#a63a3a', { align: 'right' });
+    ctx.drawImage(hs.portrait, tx + 2, ty - 13);
+    if (this.snow) { R(ctx, tx + 2, ty - 15, 14, 3, '#e0475b'); R(ctx, tx + 5, ty - 18, 8, 3, '#e0475b'); P(ctx, tx + 13, ty - 19, '#ffffff'); }
+    bar(ctx, st.x + 6, st.y + st.h - 9, 70, 5, this.tan || 0, this.snow ? '#bfe3f2' : PAL.gold);
+    Font.draw(ctx, this.snow ? 'copos' : 'sol', st.x + 6, st.y + st.h - 19, '#5a4870');
+    if (!this.snow) {
+      bar(ctx, st.x + st.w - 76, st.y + st.h - 9, 70, 5, this.red || 0, '#e0475b');
+      Font.draw(ctx, 'rojez de Helen', st.x + st.w - 6, st.y + st.h - 19, '#a63a3a', { align: 'right' });
+    }
   }
 }

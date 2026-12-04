@@ -10,12 +10,12 @@ import { SolGame } from './sol.js';
 
 export const MINIGAMES = {
   padel: { name: 'Pádel', make: (S) => new PadelGame(S) },
-  voley: { name: 'Piscina · vóley acuático', make: (S) => new PiscinaGame(S, 'voley') },
-  flotar: { name: 'Piscina · flotar', make: (S) => new PiscinaGame(S, 'flotar') },
+  voley: { name: 'Piscina · vóley acuático', make: (S, opts) => new PiscinaGame(S, 'voley', opts) },
+  flotar: { name: 'Piscina · flotar', make: (S, opts) => new PiscinaGame(S, 'flotar', opts) },
   gimnasio: { name: 'Gimnasio', make: (S) => new GimnasioGame(S) },
   cocina: { name: 'Cocina (congrí)', make: (S, opts) => new CocinaGame(S, opts) },
   arcade: { name: 'PC · carreras', make: (S) => new ArcadeGame(S) },
   cine: { name: 'Cine (doble sesión)', make: (S) => new CineGame(S) },
   coworking: { name: 'Coworking', make: (S) => new CoworkingGame(S) },
-  sol: { name: 'Tomar el sol (terraza)', make: (S) => new SolGame(S) },
+  sol: { name: 'Tomar el sol (terraza)', make: (S, opts) => new SolGame(S, opts) },
 };

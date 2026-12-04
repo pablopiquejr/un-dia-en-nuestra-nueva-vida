@@ -74,6 +74,7 @@ export const URBANIZACION = {
     { id: 'flowers1', group: 'builtin', art: A.flowerBed, x: 296, y: 72, w: 30, h: 8, solid: true },
     { id: 'flowers2', group: 'builtin', art: A.flowerBed, x: 140, y: 290, w: 30, h: 8, solid: true },
     lamp('lamp1', 186, 92), lamp('lamp2', 228, 240), lamp('lamp3', 14, 96), lamp('lamp4', 352, 72),
+    { id: 'xmasUrb', group: 'navidad', art: A.xmasTree, x: 100, y: 94, w: 10, h: 4, light: { dx: 5, dy: -16, r: 34, color: '#ffd98a', i: 0.9 } },
   ],
   rooms: [
     { id: 'piscina', name: 'Piscina', x: 10, y: 104, w: 166, h: 166 },
@@ -138,6 +139,7 @@ export const AZOTEA = {
     { id: 'olive1', group: 'builtin', art: A.olivePot, x: 60, y: 212, w: 12, h: 6, solid: true },
     { id: 'olive2', group: 'builtin', art: A.olivePot, x: 290, y: 216, w: 12, h: 6, solid: true },
     { id: 'olive3', group: 'builtin', art: A.olivePot, x: 166, y: 70, w: 12, h: 6, solid: true },
+    { id: 'xmasRoof', group: 'navidad', art: A.xmasTree, x: 64, y: 112, w: 10, h: 4, light: { dx: 5, dy: -16, r: 34, color: '#ffd98a', i: 0.9 } },
     { id: 'roofLights', group: 'builtin', layer: 'over', art: stringLights, x: 40, y: 8, w: 184, h: 12 },
   ],
   rooms: [

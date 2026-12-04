@@ -336,6 +336,7 @@ async function invitePlan(S) {
 /** ¿Tiene Pablo algo que proponer ahora mismo? */
 export function hasInitiative(S) {
   if (S.state.chapter !== 'dia' || !S.flag('desayuno')) return false;
+  if (S.state.infinite) return Math.random() < 0.6;
   const slot = slotAt(S.clock.minutes).id;
   if (!S.flag('iniciativa_' + slot)) return !!slotInitiative(S, slot);
   return Math.random() < 0.5;
@@ -357,8 +358,22 @@ export async function pabloInitiative(S) {
   const extra = [comoHace, invitePlan];
   if (!S.flag('comida') && S.clock.minutes >= 13 * 60) extra.push(hungryTease);
   if (S.kibuBrain.revealed) extra.push(kibuChat);
+  if (S.state.infinite) extra.push(xmasChat, xmasChat);
   extra.push(expertChat);
   return choice(extra)(S);
+}
+
+/** Bromas exclusivas del modo infinito navideño. */
+async function xmasChat(S) {
+  const lines = [
+    ['¡Cosita, está nevando en Madrid! ¿Hacemos un muñeco de nieve en la urbanización?', ['¡Sí! Con bufanda roja', 'Que lo haga Kibu'], ['Y con un pendiente desparejado de nariz.', 'Kibu se lo comería. La nariz, digo.']],
+    ['Para Nochebuena había pensado... ¿pavo? ¿cordero?', ['Arroz con frijoles', 'Turrón y arroz con frijoles'], ['Sabía que dirías eso. Feliz Navidad, vieja corneta.', 'Ese menú no lo tiene ni el chef más experto. Bueno, yo sí.']],
+    ['¿Qué quieres que te traigan los Reyes?', ['Un Shiba Inu de verdad', 'Que no me eches de la cama... digo, que no te caigas'], ['Kibu ya está aquí. Bueno, casi. Algún día.', 'Imposible. Es tradición.']],
+  ];
+  const [q, opts, ans] = lines[Math.floor(Math.random() * lines.length)];
+  await S.say('pablo', q);
+  const c = await S.choose('helen', '', opts);
+  await S.say('pablo', ans[c]);
 }
 
 async function kibuChat(S) {

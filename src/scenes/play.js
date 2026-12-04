@@ -25,7 +25,8 @@ import { settingsPage } from '../ui/settings.js';
 import { hotspotsFor, COLLECTIBLES } from '../data/interactions.js';
 import { runPrologue, onPrologueRoom } from '../scripts/prologue.js';
 import { runWakeUp, runLunch, checkDayEvents } from '../scripts/day.js';
-import { runEpilogue } from '../scripts/epilogue.js';
+import { runEpilogue, runFinale } from '../scripts/epilogue.js';
+import { Snow } from '../systems/particles.js';
 import { trafficComplaint } from '../scripts/areas.js';
 import { hasInitiative, pabloInitiative } from '../scripts/talk.js';
 import { PabloBrain } from '../ai/pablo.js';
@@ -95,6 +96,7 @@ export class PlayScene {
     this.turnCount = 0;
     this.wasInside = null;
     this.swim = null;        // baño libre en la piscina (ver scripts/areas.js)
+    this.snow = new Snow(90); // nieve del modo infinito navideño
 
     this.dialogue.topWhen = () => {
       const cam = this.camera.view();
@@ -173,6 +175,8 @@ export class PlayScene {
       case 'manana': this.startMorning(); break;
       case 'epilogo': this.startEpilogue(); break;
       case 'hora': this.startAtTime(data); break;
+      case 'finale': this.director.run(() => runFinale(this, data || 'cama')); break;
+      case 'infinito': this.startInfinite(); break;
       default: this.startPrologue(); break;
     }
   }
@@ -225,6 +229,46 @@ export class PlayScene {
     this.hudVisible = true;
   }
 
+  /** Modo infinito navideño (se desbloquea al terminar): el tiempo no corre, todo
+   *  está disponible, nieva y hay bromas exclusivas de Navidad. */
+  startInfinite() {
+    this.reset();
+    const { found, mg } = this.state;
+    this.state = freshState();
+    this.state.found = found || [];
+    this.state.mg = mg || {};
+    this.state.chapter = 'dia';
+    this.state.infinite = true;
+    this.state.flags = { desayuno: true, comida: true, cena: true, kibu: true, pactoCine: true, avisoComida: true, retrasoSalida: true, iniciativa_atardecer: true };
+    this.state.objective = '';
+    this.ensureMap('piso');
+    this.setupDay(false);
+    this.setTime(19 * 60, true);
+    this.pablo.setVariant(null);
+    this.brain.setMode('routine');
+    this.helen.place(150, 330, 'down');
+    this.pablo.place(132, 340, 'right');
+    this.kibuBrain.reveal();
+    this.kibu.place(166, 338, 'left');
+    this.applyDecor();
+    this.camera.follow(this.helen);
+    this.camera.snap(this.screen);
+    this.game.setFade(1);
+    this.director.run(async () => {
+      await this.fadeIn(0.8);
+      await this.title('Modo infinito · Navidad', 'El reloj se detiene: ¡a disfrutar sin prisa!', 2.8);
+      this.toast('¡Está nevando en Madrid!', 'star');
+      this.control = true;
+      this.save(true);
+    });
+  }
+
+  /** Decoración navideña (árboles con luces) solo en el modo infinito. */
+  applyDecor() {
+    const on = !!this.state.infinite;
+    for (const id of Object.keys(MAPS)) this.getWorld(id).setGroup('navidad', on);
+  }
+
   startPrologue() {
     this.reset();
     const { found, mg } = this.state;
@@ -232,6 +276,7 @@ export class PlayScene {
     this.state.found = found;
     this.state.mg = mg || {};
     this.ensureMap('piso');
+    this.applyDecor();
     this.pablo.setVariant(null);
     this.brain.setMode('follow');
     this.kibuBrain.hide();
@@ -240,6 +285,8 @@ export class PlayScene {
 
   startMorning() {
     this.reset();
+    this.state.infinite = false;
+    this.applyDecor();
     this.state.chapter = 'dia';
     this.state.flags = {};
     this.state.objective = '';
@@ -257,6 +304,7 @@ export class PlayScene {
     const g = data && data.game;
     if (!g || g.chapter === 'prologo') { this.state = freshState(); if (g) { this.state.found = g.found || []; this.state.mg = g.mg || {}; } this.startPrologue(); return; }
     this.state = { ...freshState(), ...g };
+    this.applyDecor();
     this.pablo.setVariant(this.state.flags.rugby ? 'rugby' : null);
     this.setMap(g.map && MAPS[g.map] ? g.map : 'piso');
     this.setupDay(false);
@@ -418,6 +466,7 @@ export class PlayScene {
 
   /** Avanza el reloj (bloques discretos) con aviso y campanita. */
   advance(mins) {
+    if (this.state.infinite) return 0;   // en el modo infinito el tiempo no corre
     const before = this.clock.minutes;
     const d = this.clock.advance(mins);
     if (d > 0) {
@@ -576,6 +625,8 @@ export class PlayScene {
         { label: 'Saltar a Mañana (despertar 09:00)', action: jump(() => this.startMorning()) },
         { label: 'Modo Epílogo / Carta', action: jump(() => this.startEpilogue()) },
         { label: 'Ver solo la carta final', action: jump(() => this.game.go('letter')) },
+        { label: 'Final: a la cama y «Cómo no.»', action: jump(() => { this.reset(); this.director.run(() => runFinale(this, 'cena')); }) },
+        { label: 'Modo infinito navideño', action: jump(() => this.startInfinite()) },
         { separator: true },
         { label: 'Comida + aparición de Kibu', action: jump(() => this.debugLunch()) },
         { label: 'Probar minijuego…', keep: true, action: () => this.pushMinigames() },
@@ -721,7 +772,8 @@ export class PlayScene {
     this.trackRoom();
     this.updateMusic();
 
-    if (canControl && this.state.chapter === 'dia') checkDayEvents(this);
+    if (canControl && this.state.chapter === 'dia' && !this.state.infinite) checkDayEvents(this);
+    if (this.state.infinite) this.snow.update(dt);
 
     this.saveTimer += dt;
     if (this.saveTimer > 8) {
@@ -738,6 +790,7 @@ export class PlayScene {
   updateMusic() {
     let track;
     if (this.ff) track = 'montaje';
+    else if (this.state.infinite && !(this.overlay && this.overlay.music)) track = this.mapId === 'piso' ? 'titulo' : 'carta';
     else if (this.overlay && this.overlay.music) track = this.overlay.music;
     else if (this.state.chapter === 'prologo') track = 'prologo';
     else {
@@ -897,9 +950,16 @@ export class PlayScene {
     const cam = this.camera.view();
     if (this.world.map.sky) this.lighting.renderSky(ctx, cam, view, this.time);
     else { ctx.fillStyle = PAL.void; ctx.fillRect(0, 0, view.w, view.h); }
+    const snowing = this.state.infinite && this.world.map.sky;
+    if (snowing && this.mapId === 'piso') this.snow.render(ctx, view.w, view.h, 0.9);   // tras el piso: solo se ve en el cielo
     this.world.render(ctx, cam, view);
+    if (snowing && this.mapId !== 'piso') {
+      ctx.fillStyle = 'rgba(255,255,255,0.13)';   // todo un poco nevado
+      ctx.fillRect(0, 0, view.w, view.h);
+    }
     this.particles.render(ctx, cam.x, cam.y, false);
     this.lighting.renderOverlay(ctx, cam, view, this.world.getLights());
+    if (snowing && this.mapId !== 'piso') this.snow.render(ctx, view.w, view.h, 0.95);
 
     this.renderGlints(ctx, cam);
     for (const ch of this.world.characters) ch.drawEmote(ctx, cam.x, cam.y, this.time);

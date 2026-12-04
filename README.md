@@ -64,8 +64,12 @@ En móvil, mientras se juega hay joystick y botón **A** (se pueden cambiar de l
   El **ascensor del rellano** lleva a la planta baja (piscina, pádel, gimnasio, coworking y cine),
   al garaje (plaza 131 ST‑2, el Focus ST‑Line) y a la azotea con cocina acristalada.
   Cada actividad y minijuego hace avanzar el reloj. Al volver a casa, queja del tráfico de Madrid.
-- **Fase 3 · 20:30–23:00** – Cena íntima (en casa o en la azotea), vistas desde la azotea y la
-  **Carta Final de Navidad** (en la cama tras el arrinconamiento nocturno, o en la azotea).
+- **Fase 3 · 20:30–23:00** – Cena íntima (en casa o en la azotea) y la **Carta Final de Navidad**,
+  en la cena o en la azotea (o en la cama si os vais directos). Después, a dormir: Helen vuelve a
+  arrinconar a Pablo, se cae... «Cómo no.» Fundido a negro y **Fin**.
+- **Modo infinito navideño** (se desbloquea al terminar): el reloj no corre, todo está abierto, nieva,
+  hay árboles de Navidad y bromas propias (piscina cerrada por frío, vóley en la nieve, cazar copos
+  en vez de rayos de sol...).
 
 ### Minijuegos (sin game over, con aprendizaje progresivo)
 

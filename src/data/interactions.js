@@ -298,10 +298,11 @@ async function balconyCoffee(S) {
 
 async function sunbathe(S) {
   const m = S.clock.minutes;
-  if (m < 10 * 60 || m >= 19 * 60) {
+  if (!S.state.infinite && (m < 10 * 60 || m >= 19 * 60)) {
     await S.say('helen', m >= 19 * 60 ? 'Ya no da el sol... pero qué bonita está la terraza con las lucecitas.' : 'Todavía es muy temprano para tomar el sol.');
     return;
   }
+  if (S.state.infinite) return snowGame(S);
   const how = await S.choose('helen', '¿Tomamos el sol?', ['Tumbarnos un rato tranquilos', 'Ponernos morenos a fondo (minijuego)', 'Mejor luego']);
   if (how === 2) return;
   if (how === 1) return sunGame(S);
@@ -326,24 +327,33 @@ async function sunbathe(S) {
   await S.fadeIn(0.3);
 }
 
-/** Minijuego de tomar el sol: Pablo coge color para todo el día; Helen se queda roja. */
+/** Minijuego de tomar el sol: Helen caza rayos y se queda roja; Pablo, que ni se
+ *  echa crema, se pone moreno igualmente (para el resto del día). */
 async function sunGame(S) {
-  await S.say('pablo', 'Operación moreno: hoy salgo de esta terraza como un socorrista de Las Palmas.');
-  await S.say('helen', '¿Y la crema? ...Bah, si yo nunca me quemo.');
-  S.pablo.showEmote('sweat', 1.2);
+  await S.say('helen', 'Hoy me pongo morena como en Las Palmas. ¿Me pasas la crema, cosita?');
+  await S.say('pablo', '¿Crema? Yo nunca me echo. Estás hablando con alguien considerado como mínimo un experto en broncearse.');
+  S.helen.showEmote('dots', 1.2);
   S.helen.setSwimsuit(true); S.pablo.setSwimsuit(true);
   const r = await S.playMinigame('sol');
   S.helen.setSwimsuit(false); S.pablo.setSwimsuit(false);
   if (!r) return;
-  // Pablo: moreno el resto del día · Helen: roja un par de horas y después, nada
   S.flag('moreno', true);
   S.flag('rojaHasta', S.clock.minutes + 120);
   S.applyTones();
   S.helen.showEmote('anger', 1.6);
-  await S.say('helen', '¡Pablo! ¡Estoy roja como una gamba!');
+  await S.say('helen', '¡Pablo! ¡Estoy roja como una gamba! ¡Y eso que me he echado crema!');
   S.pablo.showEmote('heart', 1.2);
-  await S.say('pablo', 'Y yo moreno de anuncio. Estás hablando con alguien considerado como mínimo un experto en broncearse.');
+  await S.say('pablo', 'Y yo, sin crema y sin moverme de la tumbona... moreno de anuncio. La vida es así, cosita.');
   await S.say('helen', 'Encima mañana estaré igual de blanca que siempre... ¡qué injusticia!');
+}
+
+/** Modo infinito navideño: en vez de sol, copos de nieve. */
+async function snowGame(S) {
+  await S.say('helen', '¿Tomar el sol? ¡Si está nevando!');
+  await S.say('pablo', 'Pues cazamos copos. Abrígate, que te pongo el gorro de Papá Noel.');
+  await S.playMinigame('sol', { snow: true });
+  S.helen.showEmote('heart', 1.4);
+  await S.say('helen', 'Tengo la nariz roja... ¡pero de frío! Qué bonita está la terraza nevada.');
 }
 
 async function bbq(S) {
@@ -367,6 +377,11 @@ async function planter(S) {
 // ---------------------------------------------------------------- dormitorio
 async function bed(S) {
   S.helen.dir = 'left';
+  if (S.state.infinite) {
+    await S.say('helen', 'Una siestecita navideña bajo el edredón...');
+    await S.say('pablo', 'Con lo bien que se está... hasta que me eches de la cama. Cómo no.');
+    return;
+  }
   const m = S.clock.minutes;
   if (m >= 21 * 60 + 30 || (m >= 20 * 60 + 30 && S.flag('cena'))) {
     const c = await S.choose('helen', '¿Nos vamos a dormir?', ['Sí, a la cama', 'Todavía no']);

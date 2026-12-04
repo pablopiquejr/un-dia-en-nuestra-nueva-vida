@@ -218,7 +218,19 @@ export async function runDinner(S) {
   S.advance(60);
   await S.say('pablo', 'Cena íntima en nuestra media isla. Con velas no, que se nos quema el piso nuevo.');
   S.flag('cena', true);
-  const up = await S.choose('pablo', '¿Subimos a la azotea a ver las vistas antes de dormir?', ['¡Sí, subamos! ♥', 'Mejor a la cama, que estoy reventada']);
+  const up = await S.choose('pablo', '¿Subimos a la azotea a ver las vistas antes de dormir?', ['¡Sí, subamos! ♥', 'Mejor nos quedamos aquí, que estoy reventada']);
+  if (up === 1) {
+    // Final en la cena: la carta en la media isla
+    await S.say('pablo', 'Vale. Entonces, antes de recoger la mesa... tengo algo para ti.');
+    S.particles.hearts(S.pablo.x, S.pablo.y - 26, 6);
+    S.sfx('sparkle');
+    await S.wait(0.8);
+    await S.fadeOut(1.3);
+    S.flag('cartaLeida', true);
+    S.save(true);
+    S.game.go('letter', 'cena');
+    return;
+  }
   await S.fadeOut(0.3);
   standFromIsland(S);
   await S.fadeIn(0.3);

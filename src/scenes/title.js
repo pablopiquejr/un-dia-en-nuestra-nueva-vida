@@ -34,6 +34,7 @@ export class TitleScene {
     this.hasSave = Save.hasGame();
     this.items = this.hasSave ? ['Continuar', 'Nueva partida'] : ['Empezar'];
     // Ajustes (controles, sonido) e instalar la app, disponibles desde el principio
+    if (this.game.settings.infinite) this.items.push('Modo infinito (Navidad)');
     this.items.push('Ajustes');
     if (!Install.standalone()) this.items.push('Instalar la app');
     this.menu.close();
@@ -74,6 +75,7 @@ export class TitleScene {
     if (label === 'Nueva partida') { this.confirm = true; this.sel = 1; return; }
     if (label === 'No') { this.confirm = false; this.sel = 0; return; }
     if (label === 'Ajustes') { settingsPage(this.game, this.menu); return; }
+    if (label === 'Modo infinito (Navidad)') { await this.game.fadeTo(1, 0.6); this.game.go('play', 'infinito'); return; }
     if (label === 'Instalar la app') { installApp(this.menu); return; }
     await this.game.fadeTo(1, 0.6);
     if (label === 'Continuar') this.game.go('play', 'continuar', Save.load());

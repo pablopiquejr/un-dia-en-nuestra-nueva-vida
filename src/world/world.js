@@ -19,7 +19,7 @@ export class World {
       this.objects.set(def.id, {
         def,
         art: def.art(),
-        visible: def.group !== 'furniture' && def.group !== 'boxes',
+        visible: def.group !== 'furniture' && def.group !== 'boxes' && def.group !== 'navidad',
         pop: 1,
         out: 0,
       });

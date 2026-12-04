@@ -72,6 +72,7 @@ const HOURS = {
   cine: [16 * 60, 22 * 60, 'Sala de cine: sesiones de 16:00 a 22:00.'],
 };
 async function isOpen(S, id) {
+  if (S.state.infinite) return true;   // en Navidad, todo abierto (menos la piscina)
   const [a, b, msg] = HOURS[id];
   const m = S.clock.minutes;
   if (m >= a && m < b) return true;
@@ -92,8 +93,20 @@ async function padel(S) {
   else await S.say('pablo', 'Lo importante es participar. Y que la bola no acabe en la piscina.');
 }
 
+/** Modo infinito navideño: piscina cerrada; vóley en la nieve o tumbarse en el césped. */
+async function snowPool(S) {
+  await S.say('narrador', 'Piscina cerrada por Navidad. Hay hasta un muñeco de nieve en el trampolín.');
+  await S.say('pablo', '¿Un bañito? Hace frío para bañarse... hasta para los pingüinos.');
+  const c = await S.choose('helen', '', ['Vóley en la nieve (minijuego)', 'Tumbarnos en el césped nevado (minijuego)', 'Mejor luego, que me congelo']);
+  if (c === 2) return;
+  await S.playMinigame(c === 0 ? 'voley' : 'flotar', { snow: true });
+  S.helen.showEmote('heart', 1.4);
+  await S.say('helen', c === 0 ? '¡Qué frío! Pero qué divertido. Esto en Las Palmas no pasa.' : 'Copos de nieve y recuerdos... la mejor Navidad.');
+}
+
 async function pool(S) {
   S.helen.dir = 'up';
+  if (S.state.infinite) return snowPool(S);
   if (!(await isOpen(S, 'piscina'))) return;
   const opt = await S.choose('helen', '¡Qué buena pinta tiene el agua!', ['Darnos un baño juntos', 'Vóley acuático donde no cubre (minijuego)', 'Flotar con Pablo sujetándome (minijuego)', 'Mejor luego']);
   if (opt === 3) return;
@@ -178,6 +191,11 @@ export async function exitPool(S) {
 
 async function loungers(S) {
   const m = S.clock.minutes;
+  if (S.state.infinite) {
+    await S.say('helen', '¿Tumbona? ¡Si están cubiertas de nieve!');
+    await S.say('pablo', 'Pues hacemos ángeles de nieve. Estás hablando con alguien considerado como mínimo un experto en ángeles.');
+    return;
+  }
   if (m >= 20 * 60 + 30) { await S.say('helen', 'Ya no da el sol... pero qué tranquila está la urbanización de noche.'); return; }
   await S.fadeOut(0.3);
   S.follow = false;
@@ -282,7 +300,7 @@ async function focusCar(S) {
     S.sfx('engine');
     await S.say('pablo', '¡Sube! Una vueltecita por Madrid.');
     await S.fadeOut(0.5);
-    await S.title('Una vuelta por Madrid...', '(y por su M-30)', 2);
+    await S.title('Una vuelta por Madrid...', S.state.infinite ? '(a ver las luces de Navidad del centro)' : '(y por su M-30)', 2);
     S.advance(60);
     S.flag('fuera', 'coche');
     await S.fadeIn(0.5);
@@ -327,7 +345,9 @@ async function views(S) {
   S.sfx('heart');
   S.advance(m >= 19 * 60 ? 45 : 30);
   // Clímax alternativo: la carta en la azotea (GDD 3.2)
-  if (S.flag('cena') || S.clock.minutes >= 21 * 60 + 30) {
+  if (S.state.infinite) {
+    await S.say('pablo', 'Madrid nevado y con luces de Navidad... y tú aquí conmigo. No se puede pedir más.');
+  } else if (S.flag('cena') || S.clock.minutes >= 21 * 60 + 30) {
     await S.wait(0.6);
     await S.say('pablo', 'Oye, cosita... ya que estamos aquí arriba, tengo algo para ti.');
     const c = await S.choose('helen', '', ['¿Para mí? ♥', 'Como sea arroz con frijoles, te quiero aún más', 'Mejor en casa, en la cama']);
@@ -336,6 +356,7 @@ async function views(S) {
       S.sfx('sparkle');
       await S.wait(0.8);
       await S.fadeOut(1.3);
+      S.flag('cartaLeida', true);
       S.save(true);
       S.game.go('letter', 'azotea');
       return;

@@ -10,6 +10,7 @@ import './ui/install.js';   // escucha «beforeinstallprompt» desde el arranque
 import { TitleScene } from './scenes/title.js';
 import { PlayScene } from './scenes/play.js';
 import { LetterScene } from './scenes/letter.js';
+import { EndingScene } from './scenes/ending.js';
 
 const canvas = document.getElementById('screen');
 const boot = document.getElementById('boot');
@@ -21,6 +22,7 @@ function start() {
   game.register('title', new TitleScene(game));
   game.register('play', new PlayScene(game));
   game.register('letter', new LetterScene(game));
+  game.register('ending', new EndingScene(game));
 
   // Atajos por URL (útiles para probar desde Windows): ?escena=prologo|manana|epilogo|carta|continuar  ?hora=19:30
   const scene = CONFIG.START_SCENE;
@@ -29,6 +31,8 @@ function start() {
   else if (scene === 'manana') game.go('play', 'manana');
   else if (scene === 'epilogo') game.go('play', 'epilogo');
   else if (scene === 'carta') game.go('letter');
+  else if (scene === 'fin') game.go('ending');
+  else if (scene === 'infinito') game.go('play', 'infinito');
   else if (scene === 'continuar') game.go('play', 'continuar', Save.load());
   else if (hour != null) game.go('play', 'hora', hour);
   else game.go('title');

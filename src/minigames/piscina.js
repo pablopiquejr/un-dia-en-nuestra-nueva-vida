@@ -26,16 +26,18 @@ export const MEMORIES = [
 ];
 
 export class PiscinaGame extends Minigame {
-  constructor(S, mode = 'voley') {
+  constructor(S, mode = 'voley', opts = {}) {
     const voley = mode !== 'flotar';
+    const snow = !!(opts && opts.snow);
     super(S, {
       id: voley ? 'voley' : 'flotar',
-      title: voley ? 'Piscina · Vóley acuático' : 'Piscina · Flotar',
-      subtitle: voley ? 'En la parte que no cubre (y con flotador)' : 'Pablo te sujeta: relájate y atrapa recuerdos',
+      title: snow ? (voley ? 'Vóley en la nieve' : 'Tumbados en la nieve') : (voley ? 'Piscina · Vóley acuático' : 'Piscina · Flotar'),
+      subtitle: snow ? (voley ? 'La piscina está cerrada: ¡al césped nevado!' : 'Helen tumbada en el césped mirando caer los copos') : (voley ? 'En la parte que no cubre (y con flotador)' : 'Pablo te sujeta: relájate y atrapa recuerdos'),
       minutes: voley ? 45 : 40,
       length: voley ? 50 : 40,
     });
     this.mode = voley ? 'voley' : 'flotar';
+    this.snowy = snow;
     this.maxW = 300; this.maxH = 190;
     // al flotar se tocan las burbujas directamente: sin joystick ni botón A
     if (!voley) this.noStick = true;
@@ -185,6 +187,7 @@ export class PiscinaGame extends Minigame {
   // ------------------------------------------------------------------ dibujo
   draw(ctx, st) {
     const t = this.t;
+    if (this.snowy) { this.drawSnowy(ctx, st); return; }
     R(ctx, st.x, st.y, st.w, st.h, '#e9e4da');
     R(ctx, st.x + 4, st.y + 4, st.w - 8, st.h - 8, '#55b8e6');     // parte que no cubre: más clara
     ctx.fillStyle = 'rgba(255,255,255,0.35)';
@@ -290,6 +293,70 @@ export class PiscinaGame extends Minigame {
     }
   }
 }
+
+/** Fondo de césped nevado con copos cayendo (modo infinito navideño). */
+PiscinaGame.prototype.drawSnowy = function drawSnowy(ctx, st) {
+  const t = this.t;
+  R(ctx, st.x, st.y, st.w, st.h, '#eef3f8');
+  for (let k = 0; k < 60; k++) { const px = st.x + ((k * 53) % st.w), py = st.y + ((k * 37) % st.h); P(ctx, px, py, k % 3 ? '#cfe0c8' : '#9cc490'); }
+  const hs = getCharacterSprites('helen'), ps = getCharacterSprites('pablo');
+  if (this.mode === 'voley') {
+    const nx = st.x + Math.round(st.w / 2), gy = st.y + Math.round(st.h * 0.72);
+    R(ctx, nx - 1, st.y + 30, 2, gy - st.y - 30, '#2c3341');
+    for (let y = st.y + 30; y < gy - 20; y += 3) R(ctx, nx - 3, y, 6, 1, '#f3f6fa');
+    const hx = st.x + Math.round(st.w * 0.22), px = st.x + Math.round(st.w * 0.78);
+    drawSprite(ctx, this.pabloHit > 0 ? ps.celebrate : ps.stand.left, px - 22, gy - 68, 2);
+    drawSprite(ctx, this.helenHit > 0 ? hs.celebrate : hs.stand.right, hx - 22, gy - 68, 2);
+    // gorros de Navidad
+    // gorros de Papá Noel encima de cada cabeza
+    for (const [x, top] of [[hx, gy - 68 + 10], [px, gy - 68 + 2]]) {
+      R(ctx, x - 8, top - 4, 16, 4, '#e0475b'); R(ctx, x - 4, top - 9, 9, 5, '#e0475b'); R(ctx, x + 4, top - 11, 3, 3, '#ffffff'); R(ctx, x - 9, top - 1, 18, 2, '#ffffff');
+    }
+    const b = this.ball || { k: 1, dir: 1, wait: 0 };
+    if (!this.serveT || this.serveT <= 0 || this.phase !== 'play') {
+      const bx = px + (hx - px) * b.k;
+      const drop = b.dir > 0 && b.k >= 1 ? Math.min(14, b.wait * 7) : 0;
+      const by = gy - 84 - Math.sin(b.k * Math.PI) * 30 + drop;
+      R(ctx, Math.round(bx) - 3, Math.round(by) - 3, 7, 7, PAL.ink); R(ctx, Math.round(bx) - 2, Math.round(by) - 2, 5, 5, '#ffffff');
+    }
+    const mx = st.x + 20, my = st.y + st.h - 26, mw = st.w - 40;
+    R(ctx, mx - 2, my - 2, mw + 4, 14, '#1f1828'); R(ctx, mx, my, mw, 10, '#3b2d4a');
+    const z = this.zone || 0.44;
+    R(ctx, mx + Math.round(mw * (0.5 - z / 2)), my, Math.round(mw * z), 10, '#4fa05e');
+    R(ctx, mx + Math.round(mw * (0.5 - z / 6)), my, Math.round(mw * z / 3), 10, '#88c47f');
+    const ndl = mx + Math.round(mw * (this.needle ?? 0.5));
+    R(ctx, ndl - 1, my - 3, 3, 16, PAL.gold);
+    const waiting = b.dir > 0 && b.k >= 1 && (!this.serveT || this.serveT <= 0);
+    if (waiting && Math.floor(t * 6) % 2 === 0) Font.draw(ctx, '¡Ahora!', hx, gy - 100, PAL.gold, { align: 'center', shadow: '#1f1828' });
+  } else {
+    // Helen tumbada en el césped nevado (boca arriba) y Pablo sentado a su lado
+    const cx = st.x + Math.round(st.w / 2), cy = st.y + Math.round(st.h / 2);
+    // tumbada de lado a lado (cabeza a la izquierda), mirando al cielo
+    ctx.save(); ctx.translate(cx - 8, cy + 6); ctx.rotate(-Math.PI / 2); ctx.scale(2, 2); ctx.drawImage(hs.stand.down, -11, -17); ctx.restore();
+    drawSprite(ctx, ps.sit.left, cx + 34, cy - 44, 2);
+    for (const b of this.bubbles || []) {
+      const x = Math.round(st.x + 8 + (st.w - 16) * b.x + Math.sin(b.wob * 2) * 3), y = Math.round(st.y + st.h * b.y);
+      if (y < st.y - 10 || y > st.y + st.h + 10) continue;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x - b.r, y, b.r * 2 + 1, 1); ctx.fillRect(x, y - b.r, 1, b.r * 2 + 1);
+      ctx.fillRect(x - 3, y - 3, 7, 7);
+      Font.draw(ctx, '♥', x, y - 4, '#e0475b', { align: 'center' });
+    }
+    if (this.reading) {
+      const lines = Font.wrap(this.reading.text, Math.min(220, st.w - 30));
+      const w = Math.max(...lines.map((l) => Font.measure(l))) + 16, h = lines.length * Font.LINE + 10;
+      const x = Math.round(st.x + (st.w - w) / 2), y = st.y + 8;
+      panel(ctx, x, y, w, h);
+      lines.forEach((l, i) => Font.draw(ctx, l, x + 8, y + 5 + i * Font.LINE, '#fbf3e4'));
+    }
+  }
+  // copos cayendo
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  for (let k = 0; k < 40; k++) {
+    const px = st.x + ((k * 47 + Math.floor(t * 12) * (k % 3 + 1)) % st.w), py = st.y + ((k * 31 + t * 30 * (1 + (k % 3) * 0.4)) % st.h);
+    ctx.fillRect(Math.round(px), Math.round(py), k % 4 === 0 ? 2 : 1, k % 4 === 0 ? 2 : 1);
+  }
+};
 
 /** Flotador rosa y blanco centrado en (cx, y). */
 function floatRing(ctx, cx, y) {

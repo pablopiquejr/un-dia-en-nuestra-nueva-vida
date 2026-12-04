@@ -347,6 +347,18 @@ export function stairHut() {
   });
 }
 
+/** Árbol de Navidad con bolas y estrella (decoración del modo infinito). */
+export function xmasTree() {
+  return spr(22, 36, -6, -32, (g) => {
+    R(g, 9, 30, 4, 6, '#7a5638');
+    const greens = ['#2f7a3d', '#3d8b4a', '#2f7a3d', '#3d8b4a'];
+    for (let i = 0; i < 4; i++) { const w = 6 + i * 4; R(g, 11 - w / 2, 4 + i * 7, w, 8, greens[i]); }
+    const balls = [[9, 9, '#e0475b'], [13, 14, '#f2c14e'], [7, 18, '#5ad1ff'], [14, 22, '#e0475b'], [6, 26, '#f2c14e'], [11, 27, '#ffffff'], [16, 28, '#5ad1ff']];
+    for (const [x, y, c] of balls) P(g, x, y, c);
+    R(g, 10, 0, 3, 3, '#f2c14e'); P(g, 11, 0, '#fff6c8');
+  });
+}
+
 export function olivePot() {
   return spr(20, 30, -4, -24, (g) => {
     R(g, 5, 22, 10, 8, '#e8dccb'); R(g, 5, 22, 10, 1, '#ffffff'); R(g, 13, 23, 2, 7, '#cfc4b4');

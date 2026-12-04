@@ -86,6 +86,12 @@ export class Game {
     Audio.sfx('select');
   }
 
+  /** Al terminar el juego se desbloquea el modo infinito navideño. */
+  unlockInfinite() {
+    this.settings.infinite = true;
+    Save.writeSettings(this.settings);
+  }
+
   setHitboxes(v) {
     this.settings.showHitboxes = v;
     Save.writeSettings(this.settings);

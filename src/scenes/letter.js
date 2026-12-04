@@ -87,7 +87,13 @@ export class LetterScene {
       }
     } else if (this.stage === 'finale') {
       this.finaleT += dt;
-      if (this.finaleT > 1.2 && (p1.take('a') || this.input.takeTap())) { this.stage = 'menu'; this.sel = 0; }
+      if (this.finaleT > 1.2 && (p1.take('a') || this.input.takeTap())) {
+        if (['cena', 'azotea', 'cama'].includes(this.mode)) {
+          // final del juego: a la cama (y Pablo, al suelo)
+          this.stage = 'leaving';
+          this.game.fadeTo(1, 1.2).then(() => this.game.go('play', 'finale', this.mode));
+        } else { this.stage = 'menu'; this.sel = 0; }
+      }
     } else if (this.stage === 'menu') {
       const n = 3;
       if (p1.take('up')) { this.sel = (this.sel + n - 1) % n; Audio.sfx('select'); }
