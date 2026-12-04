@@ -7,7 +7,7 @@
 //   col:   colisión propia (si no, la huella si solid=true)
 //   light: luz nocturna { dx, dy, r, color }
 import * as F from '../art/furniture.js';
-import * as A from '../art/areas.js';
+import * as X from '../art/xmas.js';
 
 export const OBJECT_DEFS = [
   // ------------------------------------------------------------ fijos
@@ -20,9 +20,18 @@ export const OBJECT_DEFS = [
   { id: 'showerTray', group: 'builtin', layer: 'floor', art: F.showerTray, x: 171, y: 500, w: 49, h: 22 },
   { id: 'showerScreen', group: 'builtin', art: F.showerScreen, x: 171, y: 499, w: 26, h: 2, solid: true, col: { x: 171, y: 498, w: 26, h: 3 } },
   { id: 'landingMat', group: 'builtin', layer: 'floor', art: () => F.doormat('lines'), x: 238, y: 351, w: 18, h: 12 },
-  { id: 'xmasTerr', group: 'navidad', art: () => A.xmasTree(), x: 206, y: 122, w: 10, h: 4, light: { dx: 5, dy: -16, r: 34, color: '#ffd98a', i: 0.9 } },
-  { id: 'xmasSalon', group: 'navidad', art: () => A.xmasTree(), x: 184, y: 236, w: 10, h: 4, light: { dx: 5, dy: -16, r: 34, color: '#ffd98a', i: 0.9 } },
   { id: 'landingPlant', group: 'builtin', art: () => F.plantBig(1), x: 286, y: 384, w: 8, h: 6, solid: true },
+
+  // ------------------------------------------------------------ Navidad (solo modo infinito)
+  { id: 'xmasSnowTerr', group: 'navidad', layer: 'floor', art: X.snowPatch(184, 112, 3, 2), x: 80, y: 62, w: 184, h: 112 },
+  { id: 'xmasSnowBalc', group: 'navidad', layer: 'floor', art: X.snowPatch(42, 78, 5, 0), x: 28, y: 228, w: 42, h: 78 },
+  { id: 'xmasGarlandN', group: 'navidad', layer: 'wall', art: X.garland(148), draw: X.drawGarland(148), x: 80, y: 187, w: 148, h: 6 },
+  { id: 'xmasGarlandP', group: 'navidad', layer: 'wall', art: X.garland(54), draw: X.drawGarland(54), x: 80, y: 374, w: 54, h: 6 },
+  { id: 'xmasGarlandB', group: 'navidad', layer: 'wall', art: X.garland(44), draw: X.drawGarland(44), x: 174, y: 412, w: 44, h: 6 },
+  { id: 'xmasGarlandL', group: 'navidad', layer: 'wall', art: X.garland(54), draw: X.drawGarland(54), x: 240, y: 284, w: 54, h: 6 },
+  { id: 'xmasBigTree', group: 'navidad', art: X.bigTree, x: 220, y: 124, w: 14, h: 6, solid: true, light: { dx: 7, dy: -28, r: 50, color: '#ffd98a', i: 1 } },
+  { id: 'xmasKibuSnow', group: 'navidad', art: X.kibuSnowman, x: 174, y: 150, w: 14, h: 5, solid: true },
+  { id: 'xmasBelen', group: 'navidad', art: X.belen, x: 36, y: 240, w: 20, h: 4, solid: true, light: { dx: 13, dy: -12, r: 22, color: '#ffd98a', i: 0.8 } },
 
   // ------------------------------------------------------------ muebles (montaje)
   // Salón

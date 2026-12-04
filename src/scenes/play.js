@@ -267,6 +267,8 @@ export class PlayScene {
   applyDecor() {
     const on = !!this.state.infinite;
     for (const id of Object.keys(MAPS)) this.getWorld(id).setGroup('navidad', on);
+    this.helen.setXmas(on);
+    this.pablo.setXmas(on);
   }
 
   startPrologue() {
@@ -954,7 +956,7 @@ export class PlayScene {
     if (snowing && this.mapId === 'piso') this.snow.render(ctx, view.w, view.h, 0.9);   // tras el piso: solo se ve en el cielo
     this.world.render(ctx, cam, view);
     if (snowing && this.mapId !== 'piso') {
-      ctx.fillStyle = 'rgba(255,255,255,0.13)';   // todo un poco nevado
+      ctx.fillStyle = 'rgba(255,255,255,0.05)';   // ambiente de nieve
       ctx.fillRect(0, 0, view.w, view.h);
     }
     this.particles.render(ctx, cam.x, cam.y, false);

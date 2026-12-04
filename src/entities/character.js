@@ -60,8 +60,15 @@ export class Character {
     this.applySprites();
   }
 
+  /** Modo Navidad: gorro de Papá Noel / de elfo. */
+  setXmas(on) {
+    if (!!this.xmas === !!on || this.id === 'kibu') return;
+    this.xmas = !!on;
+    this.applySprites();
+  }
+
   applySprites() {
-    const name = [this.variant, this.tone, this.swimsuit ? 'banador' : null].filter(Boolean).join('-') || null;
+    const name = [this.variant, this.tone, this.xmas ? 'navidad' : null, this.swimsuit ? 'banador' : null].filter(Boolean).join('-') || null;
     this.sprites = getCharacterSprites(this.id, name);
   }
 

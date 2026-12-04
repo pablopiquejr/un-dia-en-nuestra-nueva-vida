@@ -356,6 +356,26 @@ async function snowGame(S) {
   await S.say('helen', 'Tengo la nariz roja... ¡pero de frío! Qué bonita está la terraza nevada.');
 }
 
+// ---------------------------------------------------------------- Navidad (modo infinito)
+async function belenSpot(S) {
+  S.helen.dir = 'up';
+  await S.say('narrador', 'El belén del balcón: lo ha hecho a mano el padre de Pablo. Corcho, musgo, ovejitas... y una estrella que se enciende.');
+  await S.say('pablo', 'Mi padre le ha dedicado más horas que yo al volante. Y eso ya es decir.');
+  S.helen.showEmote('heart', 1.4);
+  await S.say('helen', '¡Es precioso! Dile que le ha quedado de concurso.');
+}
+async function bigTreeSpot(S) {
+  S.helen.dir = 'up';
+  await S.say('helen', '¡Nuestro primer árbol de Navidad en la terraza! Con luces y con estrella.');
+  await S.say('pablo', 'Lo he puesto yo solito. La estrella torcida es un detalle artístico.');
+}
+async function kibuSnowSpot(S) {
+  S.helen.dir = 'left';
+  await S.say('helen', '¡Un Kibu de nieve! Con su colita enroscada y todo.');
+  await S.say('pablo', 'Estás hablando con alguien considerado como mínimo un experto en escultura canina.');
+  if (S.kibuBrain.revealed) { S.kibuBrain.bark('silent'); await S.say('helen', 'Mira, el de verdad está celoso.'); }
+}
+
 async function bbq(S) {
   S.helen.dir = 'up';
   await S.say('pablo', 'Este verano: barbacoa con pinchos, maíz y costillas.');
@@ -493,6 +513,9 @@ const DAY_SPOTS = [
   { id: 'ducha', x: 206, y: 508, ay: 470, label: 'Ducha', run: shower },
   { id: 'vater', x: 198, y: 462, ay: 444, label: 'Váter', run: toilet },
   { id: 'ascensor', x: 266, y: 336, ay: 290, label: 'Ascensor', run: elevator },
+  { id: 'belen', x: 48, y: 252, ay: 222, label: 'Belén', run: belenSpot, when: (S) => S.state.infinite },
+  { id: 'arbolXmas', x: 227, y: 138, ay: 66, label: 'Árbol de Navidad', run: bigTreeSpot, when: (S) => S.state.infinite },
+  { id: 'kibuNieve', x: 181, y: 162, ay: 132, label: 'Kibu de nieve', run: kibuSnowSpot, when: (S) => S.state.infinite },
 ];
 
 export function hotspotsFor(S) {

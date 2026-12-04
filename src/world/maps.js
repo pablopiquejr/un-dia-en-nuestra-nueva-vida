@@ -5,6 +5,7 @@ import { OBJECT_DEFS } from './objects.js';
 import { bakeHouse } from '../art/house.js';
 import { entranceDoor, STRING_BULBS, lounger, stringLights, bistroChair } from '../art/furniture.js';
 import * as A from '../art/areas.js';
+import * as X from '../art/xmas.js';
 import { makeCanvas } from '../art/pixels.js';
 import { PAL } from '../art/palette.js';
 
@@ -59,6 +60,12 @@ export const URBANIZACION = {
   ],
   objects: [
     { id: 'poolWater', group: 'builtin', layer: 'floor', art: empty, x: 26, y: 120, w: 134, h: 94, draw: (ctx, x, y, t) => A.poolWaterDraw(ctx, x, y, t) },
+    { id: 'xmasPoolCover', group: 'navidad', layer: 'floor', art: X.poolCover(140, 100), x: 23, y: 117, w: 140, h: 100 },
+    { id: 'xmasSnowU1', group: 'navidad', layer: 'floor', art: X.snowPatch(226, 46, 11, 2), x: 4, y: 270, w: 226, h: 46 },
+    { id: 'xmasSnowU2', group: 'navidad', layer: 'floor', art: X.snowPatch(60, 150, 12, 1), x: 176, y: 96, w: 60, h: 150 },
+    { id: 'xmasSnowU3', group: 'navidad', layer: 'floor', art: X.snowPatch(150, 22, 13, 0), x: 226, y: 62, w: 150, h: 22 },
+    { id: 'xmasSnowman1', group: 'navidad', art: X.snowman, x: 224, y: 288, w: 8, h: 4, solid: true },
+    { id: 'xmasSnowman2', group: 'navidad', art: X.snowman, x: 8, y: 240, w: 8, h: 4, solid: true },
     { id: 'net', group: 'builtin', art: A.padelNet, x: 246, y: 204, w: 120, h: 3, solid: true, col: { x: 246, y: 203, w: 120, h: 4 } },
     { id: 'lounger1', group: 'builtin', art: lounger, x: 30, y: 222, w: 15, h: 40, solid: true },
     { id: 'lounger2', group: 'builtin', art: lounger, x: 52, y: 222, w: 15, h: 40, solid: true },
@@ -131,6 +138,10 @@ export const AZOTEA = {
     { id: 'pavBack', group: 'builtin', art: A.pavilionBack, x: 112, y: 110, w: 192, h: 2, sortY: 110 },
     { id: 'pavFront', group: 'builtin', art: A.pavilionFront, x: 112, y: 206, w: 192, h: 2, sortY: 208 },
     { id: 'pavRoof', group: 'builtin', layer: 'over', art: A.pavilionRoof, x: 112, y: 110, w: 192, h: 96 },
+    { id: 'xmasSnowR1', group: 'navidad', layer: 'floor', art: X.snowPatch(100, 56, 21, 1), x: 8, y: 50, w: 100, h: 56 },
+    { id: 'xmasSnowR2', group: 'navidad', layer: 'floor', art: X.snowPatch(104, 120, 22, 1), x: 6, y: 112, w: 104, h: 120 },
+    { id: 'xmasSnowR3', group: 'navidad', layer: 'floor', art: X.snowPatch(190, 26, 23, 0), x: 120, y: 210, w: 190, h: 26 },
+    { id: 'xmasSnowmanR', group: 'navidad', art: X.snowman, x: 92, y: 196, w: 8, h: 4, solid: true },
     { id: 'roofTable', group: 'builtin', art: A.roundTable, x: 250, y: 156, w: 20, h: 10, solid: true },
     { id: 'roofChair1', group: 'builtin', art: () => bistroChair(false), x: 240, y: 158, w: 8, h: 6, solid: true },
     { id: 'roofChair2', group: 'builtin', art: () => bistroChair(true), x: 272, y: 158, w: 8, h: 6, solid: true },

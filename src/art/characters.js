@@ -6,7 +6,7 @@
 //    blusa de rayas azul claro y collar dorado.
 //  · Pablo: pelo corto castaño oscuro, barba corta recortada, complexión ancha,
 //    polo granate (y ojos gris azulados).
-import { makeCanvas, paint, autoOutline, flipH, rotate180, R } from './pixels.js';
+import { makeCanvas, paint, autoOutline, flipH, rotate180, R, P } from './pixels.js';
 import { PAL } from './palette.js';
 import { getKibuSprites } from './kibu.js';
 
@@ -411,6 +411,40 @@ function paintVariant(ctx, def, variant, view, dy) {
   for (const [x, y, c] of marks) R(ctx, def.headX + x, def.headY + dy + y, 1, 1, c);
 }
 
+/** Modo Navidad: gorro de Papá Noel (Pablo) o gorro y orejas de elfo (Helen). */
+function xmasHat(ctx, def, view, dy) {
+  const x0 = def.headX, y0 = def.headY + dy;
+  const w = def.head.down[0].length;
+  const ink = PAL.ink;
+  if (def.id === 'pablo') {
+    // gorro rojo con ribete blanco y pompón caído hacia un lado
+    const top = y0 - 2;
+    R(ctx, x0 + 2, top + 1, w - 4, 4, ink);
+    R(ctx, x0 + 3, top + 1, w - 6, 3, '#d9343a');
+    R(ctx, x0 + 5, top - 1, w - 8, 2, ink); R(ctx, x0 + 6, top, w - 10, 1, '#d9343a');
+    R(ctx, x0 + 1, top + 4, w - 2, 3, ink); R(ctx, x0 + 2, top + 5, w - 4, 1, '#ffffff'); R(ctx, x0 + 2, top + 4, w - 4, 1, '#f1ece2');
+    const px = view === 'left' ? x0 + w - 2 : x0 + w - 3;
+    R(ctx, px - 1, top + 1, 4, 4, ink); R(ctx, px, top + 2, 2, 2, '#ffffff');
+    return;
+  }
+  // Helen: gorro de elfo verde con ribete rojo y cascabel, y orejas puntiagudas
+  const top = y0 - 4;
+  R(ctx, x0 + 3, top + 3, w - 6, 5, ink); R(ctx, x0 + 4, top + 4, w - 8, 3, '#3d9b4e');
+  R(ctx, x0 + 6, top, w - 11, 4, ink); R(ctx, x0 + 7, top + 1, w - 13, 3, '#3d9b4e');
+  R(ctx, x0 + 2, top + 7, w - 4, 3, ink); R(ctx, x0 + 3, top + 8, w - 6, 1, '#d9343a');
+  const bx = view === 'left' ? x0 + w - 4 : x0 + w - 6;
+  R(ctx, bx, top - 1, 3, 3, ink); P(ctx, bx + 1, top, '#f2c14e');
+  const skin = def.colors.s, shade = def.colors.d;
+  const ear = (x, dir) => {
+    // oreja puntiaguda que asoma entre los rizos
+    R(ctx, x - (dir < 0 ? 1 : 0), y0 + 7, 2, 3, ink);
+    P(ctx, x + dir, y0 + 6, ink); P(ctx, x + dir * 2, y0 + 5, ink);
+    P(ctx, x, y0 + 8, skin); P(ctx, x + dir, y0 + 7, skin); P(ctx, x + dir, y0 + 8, shade);
+  };
+  if (view === 'left') ear(x0 + 11, 1);
+  else { ear(x0, -1); ear(x0 + w - 1, 1); }
+}
+
 /**
  * Compone un frame.
  * view: 'down' | 'up' | 'left'
@@ -467,6 +501,7 @@ function composeFrame(def, view, pose, phase = 0, opts = {}) {
   }
   paintHead(ctx, def, view, sit ? def.sitDrop : walkBob, opts.closedEyes);
   paintVariant(ctx, def, opts.variant, view, sit ? def.sitDrop : walkBob);
+  if (opts.xmas) xmasHat(ctx, def, view, sit ? def.sitDrop : walkBob);
   return canvas;
 }
 
@@ -524,7 +559,7 @@ export function getCharacterSprites(id, variant = null) {
   const tone = parts.find((p) => TONES[p]);
   if (tone) def = toneDef(def, tone);
   if (parts.includes('banador')) def = swimDef(def);
-  const o = { variant: parts.find((p) => p !== 'banador' && !TONES[p]) || null };
+  const o = { variant: parts.find((p) => p !== 'banador' && p !== 'navidad' && !TONES[p]) || null, xmas: parts.includes('navidad') };
   const set = { stand: {}, walk: {}, sit: {}, interact: {}, blink: {} };
   for (const view of ['down', 'up', 'left']) {
     set.stand[view] = composeFrame(def, view, 'stand', 0, o);

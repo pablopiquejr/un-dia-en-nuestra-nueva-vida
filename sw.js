@@ -2,14 +2,14 @@
 // saltándose la caché HTTP de GitHub Pages (10 min) para que los cambios lleguen ya;
 // si no hay red, lo guardado en caché (se puede jugar sin conexión).
 // Sube VERSION al publicar cambios grandes.
-const VERSION = 'undia-v12';
+const VERSION = 'undia-v13';
 
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/favicon.png',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './src/ai/kibu.js',
   './src/ai/pablo.js', './src/art/areas.js', './src/art/characters.js', './src/art/emotes.js',
   './src/art/furniture.js', './src/art/house.js', './src/art/kibu.js', './src/art/palette.js',
-  './src/art/pixels.js', './src/config.js', './src/core/audio.js', './src/core/font.js',
+  './src/art/pixels.js', './src/art/xmas.js', './src/config.js', './src/core/audio.js', './src/core/font.js',
   './src/core/input.js', './src/core/loop.js', './src/core/music.js', './src/core/qr.js',
   './src/core/save.js', './src/core/screen.js', './src/core/util.js', './src/data/interactions.js',
   './src/data/tracks.js', './src/entities/character.js', './src/game.js', './src/main.js',
