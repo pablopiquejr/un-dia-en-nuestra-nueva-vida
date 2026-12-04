@@ -142,4 +142,50 @@ export const TRACKS = {
       'D5 - - - D5 -', 'F5 - - D5 B4 -', 'C5 - - - - -', 'E5 - - - - -',
       'C5 - - G4 E4 -', 'G4 - - F4 D4 -', 'C4 - - - - -', '- - - - - -'] },
   },
+
+  // ---------------------------------------------------------------- modo infinito navideño
+  // Villancicos populares de dominio público en versión chiptune de 16 bits.
+
+  // «Jingle Bells» (J. L. Pierpont, 1857)
+  xmasJingle: {
+    bpm: 132,
+    chords: ['C', 'C', 'C', 'C', 'F', 'C', 'D7', 'G', 'C', 'C', 'C', 'C', 'F', 'C', 'G7', 'C'],
+    pad: { vol: 0.03, cutoff: 1600 },
+    bass: { pattern: 'x...o...x...o...', oct: 2, vol: 0.11 },
+    arp: { pattern: '0.2.1.2.0.2.1.2.', oct: 4, vol: 0.018, wave: 'pulse12' },
+    lead: { vol: 0.05, wave: 'pulse25', bars: [
+      'E5 - E5 - E5 - - -', 'E5 - E5 - E5 - - -', 'E5 - G5 - C5 - - D5', 'E5 - - - - - - -',
+      'F5 - F5 - F5 - - F5', 'F5 - E5 - E5 - E5 E5', 'E5 - D5 - D5 - E5 -', 'D5 - - - G5 - - -',
+      'E5 - E5 - E5 - - -', 'E5 - E5 - E5 - - -', 'E5 - G5 - C5 - - D5', 'E5 - - - - - - -',
+      'F5 - F5 - F5 - - F5', 'F5 - E5 - E5 - E5 E5', 'G5 - G5 - F5 - D5 -', 'C5 - - - - - . .'] },
+    drums: { kick: 'x.......x.......', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', vol: 0.36 },
+  },
+
+  // «We Wish You a Merry Christmas» (tradicional inglés), en 3/4
+  xmasWish: {
+    bpm: 138, beats: 3,
+    chords: ['G', 'C', 'D', 'D', 'Em', 'C', 'D', 'G'],
+    pad: { vol: 0.035, cutoff: 1400 },
+    bass: { pattern: 'x...o...o...', oct: 2, vol: 0.1 },
+    arp: { pattern: '0.1.2.1.2.1.', oct: 4, vol: 0.018, wave: 'bell' },
+    lead: { vol: 0.055, wave: 'pulse25', bars: [
+      'G5 - G5 A5 G5 F#5', 'E5 - E5 - E5 -', 'A5 - A5 B5 A5 G5', 'F#5 - D5 - D5 -',
+      'B5 - B5 C6 B5 A5', 'G5 - E5 - D5 D5', 'E5 - A5 - F#5 -', 'G5 - - - D5 -'] },
+    drums: { kick: 'x...........', snare: '....x...x...', hat: 'x.x.x.x.x.x.', vol: 0.3 },
+  },
+
+  // «Deck the Halls» (tradicional galés)
+  xmasDeck: {
+    bpm: 112, swing: 0.06,
+    chords: ['C', 'C', 'G', 'C', 'C', 'C', 'G', 'C', 'G', 'C', 'D', 'G', 'C', 'C', 'F', 'C'],
+    pad: { vol: 0.035, cutoff: 1500 },
+    bass: { pattern: 'x.......o.......', oct: 2, vol: 0.11 },
+    arp: { pattern: '0.1.2.1.0.1.2.1.', oct: 4, vol: 0.018, wave: 'bell' },
+    lead: { vol: 0.055, wave: 'bell', bars: [
+      'G5 - - F5 E5 - D5 -', 'C5 - D5 - E5 - C5 -', 'D5 E5 F5 D5 E5 - - D5', 'C5 - B4 - C5 - - -',
+      'G5 - - F5 E5 - D5 -', 'C5 - D5 - E5 - C5 -', 'D5 E5 F5 D5 E5 - - D5', 'C5 - B4 - C5 - - -',
+      'D5 - - E5 F5 - D5 -', 'E5 - - F5 G5 - D5 -', 'E5 F#5 G5 - A5 B5 C6 -', 'B5 - A5 - G5 - - -',
+      'G5 - - F5 E5 - D5 -', 'C5 - D5 - E5 - C5 -', 'A5 A5 A5 G5 F5 - - E5', 'D5 - - - C5 - - -'] },
+    drums: { kick: 'x.......x.......', snare: '....x.......x...', hat: '..x...x...x...x.', vol: 0.3 },
+  },
 };

@@ -792,7 +792,11 @@ export class PlayScene {
   updateMusic() {
     let track;
     if (this.ff) track = 'montaje';
-    else if (this.state.infinite && !(this.overlay && this.overlay.music)) track = this.mapId === 'piso' ? 'titulo' : 'carta';
+    else if (this.state.infinite) {
+      // Navidad: villancicos chiptune que van rotando (los minijuegos, con «Jingle Bells»)
+      const list = ['xmasJingle', 'xmasWish', 'xmasDeck', 'carta'];
+      track = this.overlay && this.overlay.music ? 'xmasJingle' : list[Math.floor(this.time / 80) % list.length];
+    }
     else if (this.overlay && this.overlay.music) track = this.overlay.music;
     else if (this.state.chapter === 'prologo') track = 'prologo';
     else {
@@ -918,8 +922,10 @@ export class PlayScene {
     const px = h.x + v[0] * 7, py = h.y - 2 + v[1] * 7;
     let best = null, bestD = Infinity;
     for (const hs of hotspotsFor(this)) {
-      const d = Math.hypot(hs.x - px, hs.y - py);
-      if (d <= (hs.r || CONFIG.INTERACT_RANGE) && d < bestD) { best = hs; bestD = d; }
+      // Pablo y Kibu ceden: si hay un objeto cerca, gana el objeto
+      const d = Math.hypot(hs.x - px, hs.y - py) + (hs.id === 'pablo' || hs.id === 'kibu' ? 9 : 0);
+      const raw = hs.id === 'pablo' || hs.id === 'kibu' ? d - 9 : d;
+      if (raw <= (hs.r || CONFIG.INTERACT_RANGE) && d < bestD) { best = hs; bestD = d; }
     }
     return best;
   }

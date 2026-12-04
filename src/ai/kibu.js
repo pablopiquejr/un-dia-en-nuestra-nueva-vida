@@ -228,7 +228,7 @@ export class KibuBrain {
     const dh = Math.hypot(h.x - k.x, h.y - k.y);
     if (dh > 170) { k.stopWalk(); this.aiWalk = false; k.resetPose(); k.place(h.x + 10, h.y + 6); return; }
     // Helen quieta: Kibu curiosea a su alrededor, se sienta o ladra contento.
-    if (!h.moving && dh < 60) {
+    if (!h.moving && dh < 70) {
       if (this.aiWalk) return;
       this.wanderT -= dt;
       if (this.wanderT <= 0) {
@@ -236,7 +236,9 @@ export class KibuBrain {
         const r = Math.random();
         if (r < 0.45) {
           k.resetPose();
-          const a = rand(0, Math.PI * 2), d = rand(14, 34);
+          // curiosea a los lados o detrás de Helen, nunca delante (para no estorbar)
+          const facing = { up: -Math.PI / 2, down: Math.PI / 2, left: Math.PI, right: 0 }[h.dir] || 0;
+          const a = facing + Math.PI + rand(-1.6, 1.6), d = rand(26, 44);
           this.walkTo(h.x + Math.cos(a) * d, h.y + Math.sin(a) * d * 0.7, 70);
         } else if (r < 0.75) {
           k.faceTowards(h.x, h.y);
@@ -257,9 +259,9 @@ export class KibuBrain {
     let target = null, acc = 0;
     for (let i = trail.length - 1; i > 0; i--) {
       acc += Math.hypot(trail[i].x - trail[i - 1].x, trail[i].y - trail[i - 1].y);
-      if (acc >= 12) { target = trail[i - 1]; break; }
+      if (acc >= 26) { target = trail[i - 1]; break; }
     }
-    if (!target || dh < 13) { k.moving = false; return; }
+    if (!target || dh < 24) { k.moving = false; return; }
     const dx = target.x - k.x, dy = target.y - k.y;
     const d = Math.hypot(dx, dy);
     if (d < 1) { k.moving = false; return; }

@@ -242,9 +242,9 @@ export class PabloBrain {
     let target = null, acc = 0;
     for (let i = trail.length - 1; i > 0; i--) {
       acc += Math.hypot(trail[i].x - trail[i - 1].x, trail[i].y - trail[i - 1].y);
-      if (acc >= 20) { target = trail[i - 1]; break; }
+      if (acc >= 34) { target = trail[i - 1]; break; }
     }
-    if (!target || dh < 17) {
+    if (!target || dh < 30) {
       p.moving = false;
       if (dh < 60) p.faceTowards(h.x, h.y);
       return;
@@ -359,7 +359,7 @@ export class PabloBrain {
       this.state = 'rest'; this.restT = 2; this.talkT = rand(20, 35);
       return;
     }
-    if (d < 24) {
+    if (d < 30) {
       if (this.aiWalk) { p.stopWalk(); this.aiWalk = false; }
       this.state = 'rest'; this.restT = rand(3, 5);
       this.talkT = rand(80, 120);
@@ -370,7 +370,7 @@ export class PabloBrain {
     if (this.repath <= 0) {
       this.repath = 0.7;
       const ang = Math.atan2(p.y - h.y, p.x - h.x);
-      this.walkTo(h.x + Math.cos(ang) * 16, h.y + Math.sin(ang) * 10, CONFIG.WALK_SPEED * 1.25);
+      this.walkTo(h.x + Math.cos(ang) * 22, h.y + Math.sin(ang) * 14, CONFIG.WALK_SPEED * 1.25);
     }
   }
 }
