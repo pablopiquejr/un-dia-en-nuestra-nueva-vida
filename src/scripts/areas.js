@@ -300,9 +300,9 @@ async function rooftopDinner(S) {
   await S.say('narrador', '«¡ARROZ CON FRIJOLES!» (los dos a la vez)');
   await S.fadeOut(0.5);
   S.follow = false;
-  S.sitAt(S.helen, 256, 162, 'right', 1);
-  S.sitAt(S.pablo, 288, 162, 'left', 1);
-  if (S.kibuBrain.revealed) { S.kibu.resetPose(); S.kibu.place(272, 182, 'up'); S.kibu.setPose('sit', 'up'); }
+  S.sitAt(S.helen, 244, 162, 'right', 1);
+  S.sitAt(S.pablo, 276, 162, 'left', 1);
+  if (S.kibuBrain.revealed) { S.kibu.resetPose(); S.kibu.place(260, 182, 'up'); S.kibu.setPose('sit', 'up'); }
   await S.fadeIn(0.5);
   S.advance(60);
   await S.say('pablo', 'Cena íntima con vistas a todo Madrid. Y con velas no, que esto es de la comunidad.');
@@ -310,9 +310,9 @@ async function rooftopDinner(S) {
   S.flag('cena', true);
   S.objective('Contemplad las vistas desde la barandilla');
   await S.fadeOut(0.3);
-  S.standUp(S.helen, 248, 210, 'down');
-  S.standUp(S.pablo, 262, 212, 'left');
-  if (S.kibuBrain.revealed) { S.kibu.resetPose(); S.kibu.place(236, 214, 'right'); }
+  S.standUp(S.helen, 236, 186, 'down');
+  S.standUp(S.pablo, 252, 188, 'left');
+  if (S.kibuBrain.revealed) { S.kibu.resetPose(); S.kibu.place(222, 190, 'right'); }
   S.follow = true;
   await S.fadeIn(0.3);
 }
@@ -349,12 +349,12 @@ export const AREA_SPOTS = {
     { id: 'trastero', x: 41, y: 64, ay: 22, label: 'Trastero', run: storage },
   ],
   azotea: [
-    EL(37, 186, 140),
+    EL(143, 124, 84),
     { id: 'vistas', x: 80, y: 54, ay: 34, label: 'Contemplar las vistas', run: views },
     { id: 'vistas2', x: 140, y: 54, ay: 34, label: 'Contemplar las vistas', run: views },
-    { id: 'cocinaCristal', x: 228, y: 134, ay: 108, label: 'Cocina acristalada', run: glassKitchen },
-    { id: 'mesaAzotea', x: 272, y: 176, ay: 146, label: 'Mesa con vistas', run: roofTable },
-    { id: 'olivo', x: 156, y: 220, ay: 190, label: 'Olivo', run: olive },
+    { id: 'cocinaCristal', x: 240, y: 126, ay: 100, label: 'Cocina acristalada', run: glassKitchen },
+    { id: 'mesaAzotea', x: 260, y: 176, ay: 146, label: 'Mesa con vistas', run: roofTable },
+    { id: 'olivo', x: 66, y: 224, ay: 194, label: 'Olivo', run: olive },
   ],
 };
 

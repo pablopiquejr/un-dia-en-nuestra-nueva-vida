@@ -49,6 +49,7 @@ function sideBands(ctx, cx, cy, view, W, bands) {
 const lamp = (id, x, y) => ({ id, group: 'builtin', art: A.lampPost, x, y, w: 6, h: 4, solid: true, light: { dx: 3, dy: -28, r: 46, color: '#ffe3a8', i: 0.9 } });
 export const URBANIZACION = {
   id: 'urbanizacion', name: 'Zonas comunes', w: 384, h: 320, sky: true,
+  camTop: -44,   // la cámara sube un poco más para que el HUD no tape las puertas
   bake: A.bakeUrbanizacion,
   walls: [
     { x: 0, y: 0, w: 384, h: 66 },
@@ -122,33 +123,33 @@ export const AZOTEA = {
     { x: 0, y: 20, w: 6, h: 220 },
     { x: 314, y: 20, w: 6, h: 220 },
     { x: 0, y: 236, w: 320, h: 4 },
-    { x: 192, y: 112, w: 112, h: 6 },
-    { x: 188, y: 112, w: 6, h: 90 },
-    { x: 302, y: 112, w: 6, h: 90 },
-    { x: 188, y: 196, w: 50, h: 6 },
-    { x: 258, y: 196, w: 50, h: 6 },
-    { x: 196, y: 116, w: 64, h: 10 },
+    // cocina acristalada (x 108..308, y 100..208) con la puerta en el frente (x 196..224)
+    { x: 108, y: 100, w: 200, h: 10 },
+    { x: 108, y: 100, w: 6, h: 108 },
+    { x: 302, y: 100, w: 6, h: 108 },
+    { x: 108, y: 202, w: 88, h: 6 },
+    { x: 224, y: 202, w: 84, h: 6 },
+    { x: 198, y: 110, w: 84, h: 10 },
   ],
   objects: [
-    { id: 'pavBack', group: 'builtin', art: A.pavilionBack, x: 192, y: 116, w: 112, h: 2, sortY: 116 },
-    { id: 'pavFront', group: 'builtin', art: A.pavilionFront, x: 192, y: 200, w: 112, h: 2, sortY: 202 },
-    { id: 'pavRoof', group: 'builtin', layer: 'over', art: A.pavilionRoof, x: 192, y: 116, w: 112, h: 84 },
-    { id: 'roofTable', group: 'builtin', art: A.roundTable, x: 262, y: 156, w: 20, h: 10, solid: true },
-    { id: 'roofChair1', group: 'builtin', art: () => bistroChair(false), x: 252, y: 158, w: 8, h: 6, solid: true },
-    { id: 'roofChair2', group: 'builtin', art: () => bistroChair(true), x: 284, y: 158, w: 8, h: 6, solid: true },
+    { id: 'pavBack', group: 'builtin', art: A.pavilionBack, x: 112, y: 110, w: 192, h: 2, sortY: 110 },
+    { id: 'pavFront', group: 'builtin', art: A.pavilionFront, x: 112, y: 206, w: 192, h: 2, sortY: 208 },
+    { id: 'pavRoof', group: 'builtin', layer: 'over', art: A.pavilionRoof, x: 112, y: 110, w: 192, h: 96 },
+    { id: 'roofTable', group: 'builtin', art: A.roundTable, x: 250, y: 156, w: 20, h: 10, solid: true },
+    { id: 'roofChair1', group: 'builtin', art: () => bistroChair(false), x: 240, y: 158, w: 8, h: 6, solid: true },
+    { id: 'roofChair2', group: 'builtin', art: () => bistroChair(true), x: 272, y: 158, w: 8, h: 6, solid: true },
     { id: 'benchA', group: 'builtin', art: () => A.bench('up'), x: 40, y: 66, w: 24, h: 8, solid: true },
     { id: 'benchB', group: 'builtin', art: () => A.bench('up'), x: 104, y: 66, w: 24, h: 8, solid: true },
-    { id: 'olive1', group: 'builtin', art: A.olivePot, x: 150, y: 208, w: 12, h: 6, solid: true },
+    { id: 'olive1', group: 'builtin', art: A.olivePot, x: 60, y: 212, w: 12, h: 6, solid: true },
     { id: 'olive2', group: 'builtin', art: A.olivePot, x: 290, y: 216, w: 12, h: 6, solid: true },
     { id: 'olive3', group: 'builtin', art: A.olivePot, x: 166, y: 70, w: 12, h: 6, solid: true },
-    { id: 'hut', group: 'builtin', art: A.stairHut, x: 14, y: 150, w: 46, h: 28, solid: true },
     { id: 'roofLights', group: 'builtin', layer: 'over', art: stringLights, x: 40, y: 8, w: 184, h: 12 },
   ],
   rooms: [
-    { id: 'cocinaCristal', name: 'Cocina acristalada', x: 192, y: 116, w: 112, h: 84 },
+    { id: 'cocinaCristal', name: 'Cocina acristalada', x: 112, y: 110, w: 192, h: 96 },
     { id: 'azotea', name: 'Azotea', x: 0, y: 30, w: 320, h: 210 },
   ],
-  spawn: { elevator: { x: 37, y: 190, dir: 'down' } },
+  spawn: { elevator: { x: 143, y: 128, dir: 'down' } },
   // alrededor de la azotea solo hay cielo; por debajo, la fachada del edificio
   outside(ctx, cx, cy, view) {
     if (cy + view.h > 240) { ctx.fillStyle = '#3a3442'; ctx.fillRect(0, 240 - cy, view.w, cy + view.h - 240); }
@@ -156,7 +157,8 @@ export const AZOTEA = {
   lights(world, out) {
     const o = world.objects.get('roofLights');
     for (const b of STRING_BULBS) if ((b.x / 9) % 2 < 1) out.push({ x: o.def.x + b.x, y: o.def.y + b.y + 4, r: 16, color: '#ffe3a1', i: 0.6 });
-    out.push({ x: 248, y: 150, r: 70, color: '#ffe8c0', i: 0.75 });
+    out.push({ x: 208, y: 156, r: 96, color: '#ffe8c0', i: 0.75 });
+    out.push({ x: 143, y: 112, r: 34, color: '#fff2d6', i: 0.7 });
   },
 };
 

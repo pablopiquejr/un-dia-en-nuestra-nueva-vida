@@ -14,7 +14,8 @@ export class Camera {
     this.bounds = { w: WORLD.w, h: WORLD.h };
   }
 
-  setBounds(w, h) { this.bounds = { w, h }; }
+  /** top < 0 deja ver un poco de cielo por encima del mapa (para que el HUD no tape nada). */
+  setBounds(w, h, top = 0) { this.bounds = { w, h, top }; }
 
   follow(ch) { this.target = ch; this.pan = null; }
 
@@ -25,8 +26,9 @@ export class Camera {
     let y = cy - view.h / 2;
     if (view.w >= B.w) x = (B.w - view.w) / 2;
     else x = clamp(x, 0, B.w - view.w);
-    if (view.h >= B.h) y = (B.h - view.h) / 2;
-    else y = clamp(y, 0, B.h - view.h);
+    const top = B.top || 0;
+    if (view.h >= B.h - top) y = (B.h + top - view.h) / 2;
+    else y = clamp(y, top, B.h - view.h);
     return { x, y };
   }
 

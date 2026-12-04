@@ -133,7 +133,7 @@ export class PlayScene {
     w.characters = this.cast.slice();
     w.minutes = this.clock.minutes;
     w.showHitboxes = this.showHitboxes;
-    this.camera.setBounds(w.w, w.h);
+    this.camera.setBounds(w.w, w.h, w.map.camTop || 0);
     this.lighting.setFixed(w.map.look ? INDOOR_LOOKS[w.map.look] : null);
     this.room = null;
     this.wasInside = null;

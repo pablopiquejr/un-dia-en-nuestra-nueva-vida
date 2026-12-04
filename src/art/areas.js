@@ -273,44 +273,58 @@ export function bakeAzotea() {
   for (let x = 4; x < 320; x += 32) R(ctx, x, 32, 2, 10, PAL.metal);
   R(ctx, 0, 30, 4, 210, PAL.metal); R(ctx, 316, 30, 4, 210, PAL.metal);
   // suelo de la cocina acristalada
-  tileFloor(ctx, 192, 116, 112, 84, 8, '#eef2f2', '#e3e9ea', '#c4d1d4', 17);
+  tileFloor(ctx, PAV.x, PAV.y, PAV.w, PAV.d, 8, '#eef2f2', '#e3e9ea', '#c4d1d4', 17);
   return c;
 }
 
-/** Pared trasera de la cocina acristalada (cristal: se ve el cielo). */
+/** Cocina acristalada de la azotea: el ascensor del edificio sale dentro de ella. */
+export const PAV = { x: 112, y: 110, w: 192, d: 96, door: [84, 112] };
+
+/** Pared trasera: cristal con vistas, la puerta del ascensor y la encimera. */
 export function pavilionBack() {
-  return spr(112, 34, 0, -34, (g) => {
+  const W = PAV.w;
+  return spr(W, 34, 0, -34, (g) => {
     g.fillStyle = 'rgba(200,235,248,0.35)';
-    g.fillRect(0, 0, 112, 34);
-    R(g, 0, 0, 112, 2, PAL.frame);
-    for (let x = 0; x < 112; x += 28) R(g, x, 0, 2, 34, PAL.frame);
-    R(g, 110, 0, 2, 34, PAL.frame);
-    // encimera y fogones contra el cristal
-    R(g, 8, 22, 60, 12, '#ece7df'); R(g, 8, 22, 60, 1, '#ffffff');
-    R(g, 30, 24, 14, 6, '#24222a');
+    g.fillRect(0, 0, W, 34);
+    R(g, 0, 0, W, 2, PAL.frame);
+    for (let x = 0; x < W; x += 32) R(g, x, 0, 2, 34, PAL.frame);
+    R(g, W - 2, 0, 2, 34, PAL.frame);
+    // núcleo del ascensor (opaco)
+    R(g, 10, 0, 42, 34, '#d8cdbd'); R(g, 10, 0, 42, 2, '#e8dccb');
+    R(g, 14, 8, 34, 26, PAL.metalDark); R(g, 16, 10, 30, 24, PAL.metalLight); R(g, 31, 10, 1, 24, PAL.metal);
+    sign(g, 21, 1, 20, 'ASC', '#3d8b5f', '#ffffff');
+    R(g, 48, 18, 3, 5, PAL.metal); P(g, 49, 20, '#ffd27a');
+    // encimera, fogones y fregadero contra el cristal
+    R(g, 86, 22, 84, 12, '#ece7df'); R(g, 86, 22, 84, 1, '#ffffff');
+    R(g, 104, 24, 16, 6, '#24222a'); P(g, 108, 26, '#e0475b'); P(g, 115, 26, '#e0475b');
+    R(g, 140, 24, 14, 6, PAL.metalLight); R(g, 146, 20, 2, 4, PAL.metal);
   }, false);
 }
 /** Frente acristalado con la puerta (va por delante de quien esté dentro). */
 export function pavilionFront() {
-  return spr(112, 34, 0, -31, (g) => {
+  const W = PAV.w, [d0, d1] = PAV.door;
+  return spr(W, 34, 0, -31, (g) => {
     g.fillStyle = 'rgba(200,235,248,0.22)';
-    g.fillRect(0, 0, 46, 34); g.fillRect(66, 0, 46, 34);
-    R(g, 0, 0, 112, 2, PAL.frame);
-    for (const x of [0, 22, 44, 66, 88, 110]) R(g, x, 0, 2, 34, PAL.frame);
-    R(g, 0, 32, 46, 2, PAL.frame); R(g, 66, 32, 46, 2, PAL.frame);
+    g.fillRect(0, 0, d0, 34); g.fillRect(d1, 0, W - d1, 34);
+    R(g, 0, 0, W, 2, PAL.frame);
+    for (let x = 0; x <= d0; x += 28) R(g, Math.min(x, d0 - 2), 0, 2, 34, PAL.frame);
+    for (let x = d1; x < W; x += 28) R(g, x, 0, 2, 34, PAL.frame);
+    R(g, W - 2, 0, 2, 34, PAL.frame);
+    R(g, 0, 32, d0, 2, PAL.frame); R(g, d1, 32, W - d1, 2, PAL.frame);
     g.fillStyle = 'rgba(255,255,255,0.4)';
-    for (let s = 0; s < 20; s++) { g.fillRect(6 + Math.floor(s / 2), 30 - s, 1, 1); g.fillRect(74 + Math.floor(s / 2), 30 - s, 1, 1); }
+    for (let k = 0; k < 20; k++) { g.fillRect(6 + Math.floor(k / 2), 30 - k, 1, 1); g.fillRect(d1 + 8 + Math.floor(k / 2), 30 - k, 1, 1); }
   }, false);
 }
 /** Techo de cristal (capa superior, semitransparente). */
 export function pavilionRoof() {
-  return spr(112, 84, 0, -34, (g) => {
-    g.fillStyle = 'rgba(210,238,250,0.16)';
-    g.fillRect(0, 0, 112, 84);
-    R(g, 0, 0, 112, 2, PAL.frame); R(g, 0, 82, 112, 2, PAL.frame);
-    R(g, 0, 0, 2, 84, PAL.frame); R(g, 110, 0, 2, 84, PAL.frame);
-    for (let x = 28; x < 110; x += 28) R(g, x, 0, 1, 84, 'rgba(70,67,79,0.6)');
-    R(g, 0, 42, 112, 1, 'rgba(70,67,79,0.6)');
+  const W = PAV.w, D = PAV.d;
+  return spr(W, D, 0, -34, (g) => {
+    g.fillStyle = 'rgba(210,238,250,0.14)';
+    g.fillRect(0, 0, W, D);
+    R(g, 0, 0, W, 2, PAL.frame); R(g, 0, D - 2, W, 2, PAL.frame);
+    R(g, 0, 0, 2, D, PAL.frame); R(g, W - 2, 0, 2, D, PAL.frame);
+    for (let x = 32; x < W; x += 32) R(g, x, 0, 1, D, 'rgba(70,67,79,0.55)');
+    R(g, 0, Math.floor(D / 2), W, 1, 'rgba(70,67,79,0.55)');
   }, false);
 }
 

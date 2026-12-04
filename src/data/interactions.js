@@ -422,6 +422,8 @@ async function box(S, label) {
 const DAY_SPOTS = [
   { id: 'tv', x: 126, y: 246, ay: 196, label: 'Ver la tele', run: watchTv },
   { id: 'laptop', x: 104, y: 256, ay: 254, label: 'Portátil de Helen', run: laptop },
+  { id: 'laptopE', x: 127, y: 278, ay: 258, label: 'Portátil de Helen', run: laptop },
+  { id: 'laptopS', x: 108, y: 294, ay: 262, label: 'Portátil de Helen', run: laptop },
   { id: 'sofa', x: 132, y: 295, ay: 284, label: 'Sentarse juntos', run: sofa },
   { id: 'cojines', x: 92, y: 295, ay: 288, label: 'Cojines', run: cushions, when: (S) => !S.state.found.includes('pendienteSofa') },
   { id: 'pc', x: 107, y: 340, ay: 320, label: 'PC de Pablo', run: pc },

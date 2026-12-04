@@ -77,6 +77,7 @@ const AREA_SPOTS = {
   azotea: [
     { go: { x: 96, y: 56 }, dir: 'up', line: 'Desde aquí se ve medio Madrid.' },
     { go: { x: 230, y: 64 }, dir: 'up', line: 'Las Cuatro Torres... ¡qué vistas!' },
+    { go: { x: 240, y: 132 }, dir: 'up', line: 'Cocinar aquí arriba tiene que ser una pasada.' },
   ],
 };
 

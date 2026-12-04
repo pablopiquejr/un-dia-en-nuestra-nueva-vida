@@ -64,6 +64,8 @@ export class Hud {
 
     this.clockRect = null;
     if (info.showHud) {
+      // semitransparente para que se vea lo que hay detrás (p. ej. las puertas de la urbanización)
+      ctx.globalAlpha = 0.68;
       // Reloj
       let x = left;
       if (info.prologue) {
@@ -104,6 +106,7 @@ export class Hud {
           Font.draw(ctx, info.place, x + 5, top + 3, '#cdb9d9');
         }
       }
+      ctx.globalAlpha = 1;
       // Modo sofá (turno o Kibu controlado por el 2º jugador)
       if (info.badge) {
         const w = Font.measure(info.badge) + 10;
