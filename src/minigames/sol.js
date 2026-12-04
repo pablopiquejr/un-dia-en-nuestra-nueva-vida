@@ -130,9 +130,14 @@ export class SolGame extends Minigame {
     R(ctx, tx - 1, ty - 1, tw + 2, 9, PAL.ink);
     R(ctx, tx, ty, tw, 7, this.snow ? '#e0475b' : '#2f6fd0');
     for (let k = tx + 2; k < tx + tw - 2; k += 6) R(ctx, k, ty, 2, 7, this.snow ? '#ffffff' : '#7fb0ee');
-    const hs = getCharacterSprites('helen', this.red > 0.35 ? 'roja' : null);
+    const hs = this.spr('helen', this.red > 0.35 ? 'roja' : null);
     ctx.drawImage(hs.portrait, tx + 2, ty - 13);
-    if (this.snow) { R(ctx, tx + 2, ty - 15, 14, 3, '#e0475b'); R(ctx, tx + 5, ty - 18, 8, 3, '#e0475b'); P(ctx, tx + 13, ty - 19, '#ffffff'); }
+    if (this.snow || this.S.state.infinite) {
+      // gorro de elfo verde con ribete rojo y cascabel, y orejas puntiagudas
+      R(ctx, tx + 1, ty - 15, 18, 3, '#d9343a'); R(ctx, tx + 4, ty - 19, 11, 4, '#3d9b4e'); R(ctx, tx + 7, ty - 22, 6, 3, '#3d9b4e');
+      P(ctx, tx + 13, ty - 23, '#f2c14e');
+      R(ctx, tx, ty - 7, 2, 3, '#f8dac4'); P(ctx, tx - 1, ty - 8, '#f8dac4'); R(ctx, tx + 18, ty - 7, 2, 3, '#f8dac4'); P(ctx, tx + 20, ty - 8, '#f8dac4');
+    }
     bar(ctx, st.x + 6, st.y + st.h - 9, 70, 5, this.tan || 0, this.snow ? '#bfe3f2' : PAL.gold);
     Font.draw(ctx, this.snow ? 'copos' : 'sol', st.x + 6, st.y + st.h - 19, '#5a4870');
     if (!this.snow) {

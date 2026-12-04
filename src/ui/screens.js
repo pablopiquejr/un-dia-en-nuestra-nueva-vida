@@ -276,6 +276,12 @@ export class SuperTripOverlay extends Overlay {
     ctx.beginPath(); ctx.rect(f.x, f.y, f.w, f.h); ctx.clip();
     const half = 4.4;
     if (t < half) this.mall(ctx, f, t); else this.parking(ctx, f, t - half);
+    if (this.xmas) {
+      // en Navidad: suelo nevado y copos cayendo
+      R(ctx, f.x, f.y + f.h - 10, f.w, 10, 'rgba(246,249,252,0.85)');
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      for (let k = 0; k < 50; k++) ctx.fillRect(f.x + ((k * 53 + Math.floor(t * 9) * (k % 3 + 1)) % f.w), f.y + ((k * 29 + t * 24 * (1 + (k % 3) * 0.4)) % f.h), k % 5 ? 1 : 2, k % 5 ? 1 : 2);
+    }
     // fundido entre las dos escenas
     const k = Math.max(0, 1 - Math.abs(t - half) / 0.35);
     if (k > 0) { ctx.fillStyle = `rgba(16,12,22,${k})`; ctx.fillRect(f.x, f.y, f.w, f.h); }
@@ -287,7 +293,8 @@ export class SuperTripOverlay extends Overlay {
   }
 
   walkers(ctx, x, ground, t, dir, bags) {
-    const hs = getCharacterSprites('helen'), ps = getCharacterSprites('pablo');
+    const v = this.xmas ? 'navidad' : null;
+    const hs = getCharacterSprites('helen', v), ps = getCharacterSprites('pablo', v);
     const fr = Math.floor(t * 8) % 4;
     ctx.drawImage(ps.walk[dir][fr], Math.round(x), ground - 34);
     ctx.drawImage(hs.walk[dir][(fr + 2) % 4], Math.round(x + (dir === 'right' ? -16 : 16)), ground - 34);
@@ -321,9 +328,13 @@ export class SuperTripOverlay extends Overlay {
     R(ctx, dx - 2, ground - 40, 48, 40, '#5b5560');
     R(ctx, dx, ground - 38, 44, 38, 'rgba(190,225,245,0.95)');
     R(ctx, dx + 22, ground - 38, 1, 38, '#5b5560');
-    for (let k = bx + 6; k < bx + bw - 10; k += 22) if (Math.abs(k - dx) > 40) { R(ctx, k, ground - 34, 16, 20, '#bfe3f2'); R(ctx, k, ground - 34, 16, 1, '#ffffff'); }
-    // un árbol de Navidad en la entrada
-    const tx = dx + 60;
+    // escaparates simétricos a los dos lados de la puerta
+    const cxm = dx + 22;
+    for (let off = 52; off + 18 < bw / 2; off += 26) {
+      for (const wx of [cxm - off - 16, cxm + off]) { R(ctx, wx, ground - 34, 16, 20, '#bfe3f2'); R(ctx, wx, ground - 34, 16, 1, '#ffffff'); }
+    }
+    // un árbol de Navidad junto a la entrada (en el hueco entre puerta y escaparates)
+    const tx = cxm + 37;
     for (let i = 0; i < 4; i++) R(ctx, tx - 2 - i * 2, ground - 30 + i * 6, 4 + i * 4, 6, '#2f7a3d');
     R(ctx, tx - 1, ground - 6, 2, 6, '#7a5638');
     P(ctx, tx, ground - 33, PAL.gold); P(ctx, tx - 3, ground - 20, '#e0475b'); P(ctx, tx + 3, ground - 14, PAL.gold);

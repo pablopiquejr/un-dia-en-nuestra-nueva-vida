@@ -168,7 +168,7 @@ export class GimnasioGame extends Minigame {
       arrow(ctx, lx + n.lane * laneW + laneW / 2, y + 3, n.lane, n.miss ? '#6a5a7a' : LANE_COL[n.lane]);
     }
     // Helen haciendo el ejercicio y Pablo animando
-    const hs = getCharacterSprites('helen'), ps = getCharacterSprites('pablo');
+    const hs = this.spr('helen'), ps = this.spr('pablo');
     const gx = st.x + 14, gy = st.y + st.h - 40 - 34 + 6;
     const ex = EXERCISES[Math.min(EXERCISES.length - 1, this.exIndex || 0)];
     let img = hs.stand.down;

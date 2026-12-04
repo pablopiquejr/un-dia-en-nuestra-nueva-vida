@@ -441,6 +441,7 @@ export class PlayScene {
   openOverlay(kind) {
     const Cls = { tv: TvOverlay, laptop: LaptopOverlay, pc: PcOverlay, super: SuperTripOverlay }[kind];
     this.overlay = new Cls(this.screen, this.input);
+    this.overlay.xmas = !!this.state.infinite;
     return this.overlay;
   }
   closeOverlayWait(ov) { return this.director.guard(ov.waitClose()); }

@@ -112,7 +112,7 @@ export class CineGame extends Minigame {
     const title = (this.film || 1) === 1 ? 'Los juegos del hambre' : 'Fight Club';
     Font.draw(ctx, title, st.x + st.w / 2, sy + sh + 4, '#cdb9d9', { align: 'center' });
     // butacas y los dos de espaldas
-    const hs = getCharacterSprites('helen'), ps = getCharacterSprites('pablo');
+    const hs = this.spr('helen'), ps = this.spr('pablo');
     const by = st.y + st.h - 48;
     const hx = st.x + st.w / 2 - 30, px = st.x + st.w / 2 + 8;
     const nod = this.pablo === 'asleep' ? 4 : Math.round((this.sleepP || 0) * 4);

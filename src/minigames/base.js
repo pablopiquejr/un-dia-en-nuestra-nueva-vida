@@ -8,6 +8,7 @@ import { R, P } from '../art/pixels.js';
 import { PAL } from '../art/palette.js';
 import { panel } from '../systems/dialogue.js';
 import { icon } from '../ui/icons.js';
+import { getCharacterSprites } from '../art/characters.js';
 
 export class Minigame {
   /**
@@ -47,6 +48,12 @@ export class Minigame {
   resultText() { return `Puntos: ${this.score}`; }
 
   // ------------------------------------------------------------------ utilidades
+  /** Sprites del personaje (en el modo Navidad, con gorro de Papá Noel / de elfo). */
+  spr(id, variant = null) {
+    const parts = [variant, this.S.state.infinite ? 'navidad' : null].filter(Boolean);
+    return getCharacterSprites(id, parts.join('-') || null);
+  }
+
   get touch() { return this.input.touchMode; }
 
   /** Rectángulo de juego centrado (deja sitio para la cabecera y los botones táctiles). */

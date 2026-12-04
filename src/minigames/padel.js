@@ -108,10 +108,15 @@ export class PadelGame extends Minigame {
   draw(ctx, st) {
     const t = this.t;
     // pista vista desde arriba
-    R(ctx, st.x, st.y, st.w, st.h, '#5d8f6b');
+    const snowy = !!this.S.state.infinite;   // en Navidad, la pista está nevada
+    R(ctx, st.x, st.y, st.w, st.h, snowy ? '#e9eff6' : '#5d8f6b');
     const cx = st.x + 10, cy = st.y + 8, cw = st.w - 20, ch = st.h - 16;
-    R(ctx, cx, cy, cw, ch, '#3f7fbf');
-    const wl = '#f3f6fa';
+    R(ctx, cx, cy, cw, ch, snowy ? '#f6f9fc' : '#3f7fbf');
+    if (snowy) {
+      // huellas y montoncitos de nieve
+      for (let k = 0; k < 40; k++) P(ctx, cx + ((k * 37) % cw), cy + ((k * 53) % ch), k % 2 ? '#dbe6f1' : '#cfdcea');
+    }
+    const wl = snowy ? '#8fb4d8' : '#f3f6fa';
     R(ctx, cx, cy, cw, 1, wl); R(ctx, cx, cy + ch - 1, cw, 1, wl);
     R(ctx, cx, cy, 1, ch, wl); R(ctx, cx + cw - 1, cy, 1, ch, wl);
     R(ctx, cx, cy + Math.round(ch * 0.2), cw, 1, wl); R(ctx, cx, cy + Math.round(ch * 0.8), cw, 1, wl);
@@ -124,7 +129,7 @@ export class PadelGame extends Minigame {
     ctx.fillStyle = 'rgba(200,235,248,0.25)';
     ctx.fillRect(st.x, st.y, st.w, 6); ctx.fillRect(st.x, st.y + st.h - 6, st.w, 6);
 
-    const hs = getCharacterSprites('helen'), ps = getCharacterSprites('pablo');
+    const hs = this.spr('helen'), ps = this.spr('pablo');
     const hxp = cx + this.hxOr(0.5) * cw, pxp = cx + (this.px ?? 0.5) * cw;
     // Pablo (arriba, de frente)
     drawSprite(ctx, this.pswing > 0 ? ps.celebrate : ps.stand.down, pxp - 11, cy - 10);
@@ -151,6 +156,10 @@ export class PadelGame extends Minigame {
     // Helen (abajo, de espaldas)
     drawSprite(ctx, this.swing > 0 ? hs.interact.up : hs.stand.up, hxp - 11, cy + ch - 34);
     racket(ctx, hxp + 9, cy + ch - 18, this.swing > 0);
+    if (snowy) {
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      for (let k = 0; k < 30; k++) ctx.fillRect(st.x + ((k * 47 + Math.floor(t * 10) * (k % 3 + 1)) % st.w), st.y + ((k * 31 + t * 26 * (1 + (k % 3) * 0.4)) % st.h), 1, 1);
+    }
     if (this.phase === 'play' && this.rally >= 3) Font.draw(ctx, `x${this.rally}`, st.x + st.w - 6, st.y + st.h - 14, PAL.gold, { align: 'right', shadow: '#1f1828' });
     void t;
   }

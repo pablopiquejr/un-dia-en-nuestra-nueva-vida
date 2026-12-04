@@ -95,7 +95,7 @@ export class CoworkingGame extends Minigame {
     // mesa compartida con los dos portátiles
     const dy = st.y + st.h - 40;
     R(ctx, st.x + 4, dy, st.w - 8, 8, '#c99766'); R(ctx, st.x + 4, dy, st.w - 8, 1, '#e1b888');
-    const hs = getCharacterSprites('helen'), ps = getCharacterSprites('pablo');
+    const hs = this.spr('helen'), ps = this.spr('pablo');
     const hx = st.x + 16, px = st.x + st.w - 44;
     drawSprite(ctx, hs.sit.down, hx, dy - 30);
     drawSprite(ctx, ps.sit.down, px, dy - 30);

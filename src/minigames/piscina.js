@@ -218,7 +218,7 @@ export class PiscinaGame extends Minigame {
   }
 
   drawVoley(ctx, st) {
-    const hs = getCharacterSprites('helen', 'banador'), ps = getCharacterSprites('pablo', 'banador');
+    const hs = this.spr('helen', 'banador'), ps = this.spr('pablo', 'banador');
     // red sobre el agua
     const nx = st.x + Math.round(st.w / 2);
     R(ctx, nx - 1, st.y + 22, 2, st.h - 60, '#2c3341');
@@ -259,7 +259,7 @@ export class PiscinaGame extends Minigame {
 
   drawFloat(ctx, st) {
     const t = this.t;
-    const hs = getCharacterSprites('helen', 'banador'), ps = getCharacterSprites('pablo', 'banador');
+    const hs = this.spr('helen', 'banador'), ps = this.spr('pablo', 'banador');
     const cx = st.x + Math.round(st.w / 2), cy = st.y + Math.round(st.h / 2);
     const bob = Math.round(Math.sin(t * 1.5) * 1);
     // Helen flotando tranquila con su flotador (ojos cerrados) y Pablo a su lado sujetándola
@@ -299,7 +299,7 @@ PiscinaGame.prototype.drawSnowy = function drawSnowy(ctx, st) {
   const t = this.t;
   R(ctx, st.x, st.y, st.w, st.h, '#eef3f8');
   for (let k = 0; k < 60; k++) { const px = st.x + ((k * 53) % st.w), py = st.y + ((k * 37) % st.h); P(ctx, px, py, k % 3 ? '#cfe0c8' : '#9cc490'); }
-  const hs = getCharacterSprites('helen'), ps = getCharacterSprites('pablo');
+  const hs = this.spr('helen'), ps = this.spr('pablo');
   if (this.mode === 'voley') {
     const nx = st.x + Math.round(st.w / 2), gy = st.y + Math.round(st.h * 0.72);
     R(ctx, nx - 1, st.y + 30, 2, gy - st.y - 30, '#2c3341');
@@ -308,10 +308,6 @@ PiscinaGame.prototype.drawSnowy = function drawSnowy(ctx, st) {
     drawSprite(ctx, this.pabloHit > 0 ? ps.celebrate : ps.stand.left, px - 22, gy - 68, 2);
     drawSprite(ctx, this.helenHit > 0 ? hs.celebrate : hs.stand.right, hx - 22, gy - 68, 2);
     // gorros de Navidad
-    // gorros de Papá Noel encima de cada cabeza
-    for (const [x, top] of [[hx, gy - 68 + 10], [px, gy - 68 + 2]]) {
-      R(ctx, x - 8, top - 4, 16, 4, '#e0475b'); R(ctx, x - 4, top - 9, 9, 5, '#e0475b'); R(ctx, x + 4, top - 11, 3, 3, '#ffffff'); R(ctx, x - 9, top - 1, 18, 2, '#ffffff');
-    }
     const b = this.ball || { k: 1, dir: 1, wait: 0 };
     if (!this.serveT || this.serveT <= 0 || this.phase !== 'play') {
       const bx = px + (hx - px) * b.k;

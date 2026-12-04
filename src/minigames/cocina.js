@@ -163,7 +163,7 @@ export class CocinaGame extends Minigame {
     R(ctx, st.x, st.y, st.w, st.h, '#ece7df');
     R(ctx, st.x, st.y, st.w, 26, '#d9d1c3');
     for (let x = st.x + 4; x < st.x + st.w; x += 12) R(ctx, x, st.y + 4, 10, 8, '#f3f1ec');
-    const hs = getCharacterSprites('helen'), ps = getCharacterSprites('pablo');
+    const hs = this.spr('helen'), ps = this.spr('pablo');
     const stage = this.phase === 'play' ? this.stage : 'picar';
     // en el paso de la receta los botones de ingredientes ocupan la parte de abajo
     const cy = stage === 'receta' ? st.y + 40 : st.y + st.h - 44;
