@@ -23,8 +23,8 @@ export const OBJECT_DEFS = [
   { id: 'landingPlant', group: 'builtin', art: () => F.plantBig(1), x: 286, y: 384, w: 8, h: 6, solid: true },
 
   // ------------------------------------------------------------ Navidad (solo modo infinito)
-  { id: 'xmasSnowTerr', group: 'navidad', layer: 'floor', art: X.snowPatch(184, 112, 3, 2), x: 80, y: 62, w: 184, h: 112 },
-  { id: 'xmasSnowBalc', group: 'navidad', layer: 'floor', art: X.snowPatch(42, 78, 5, 0), x: 28, y: 228, w: 42, h: 78 },
+  { id: 'xmasSnowTerr', group: 'navidad', layer: 'floor', art: X.snowField(188, 119, [], 3, 2), x: 78, y: 59, w: 188, h: 119 },
+  { id: 'xmasSnowBalc', group: 'navidad', layer: 'floor', art: X.snowField(45, 81, [], 5, 0), x: 27, y: 226, w: 45, h: 81 },
   { id: 'xmasGarlandN', group: 'navidad', layer: 'wall', art: X.garland(148), draw: X.drawGarland(148), x: 80, y: 187, w: 148, h: 6 },
   { id: 'xmasGarlandP', group: 'navidad', layer: 'wall', art: X.garland(54), draw: X.drawGarland(54), x: 80, y: 374, w: 54, h: 6 },
   { id: 'xmasGarlandB', group: 'navidad', layer: 'wall', art: X.garland(44), draw: X.drawGarland(44), x: 174, y: 412, w: 44, h: 6 },

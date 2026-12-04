@@ -130,3 +130,35 @@ export function snowPatch(w, h, seed, angels = 1) {
     return { c, ox: 0, oy: 0 };
   };
 }
+
+/**
+ * Suelo totalmente nevado salvo los huecos indicados (caminos, piscina tapada...).
+ * holes: [[x, y, w, h], ...] relativos al rectángulo; angels: ángeles dibujados.
+ */
+export function snowField(w, h, holes = [], seed = 1, angels = 2) {
+  return () => {
+    const [c, g] = makeCanvas(w, h);
+    const r = rng(seed);
+    R(g, 0, 0, w, h, '#f3f7fb');
+    for (let i = 0; i < Math.floor((w * h) / 90); i++) {
+      P(g, Math.floor(r() * w), Math.floor(r() * h), r() < 0.5 ? '#e4ecf4' : '#ffffff');
+    }
+    for (let i = 0; i < Math.floor((w * h) / 900); i++) {
+      oval(g, Math.floor(r() * w), Math.floor(r() * h), 10 + Math.floor(r() * 20), 3 + Math.floor(r() * 4), 'rgba(205,220,236,0.6)');
+    }
+    for (let a = 0; a < angels; a++) {
+      const ax = 10 + Math.floor(r() * (w - 36)), ay = 6 + Math.floor(r() * (h - 30));
+      if (holes.some(([hx, hy, hw, hh]) => ax + 26 > hx && ax < hx + hw && ay + 22 > hy && ay < hy + hh)) continue;
+      const s = '#b9cde2';
+      oval(g, ax + 9, ay + 2, 6, 6, s);
+      oval(g, ax + 1, ay + 7, 9, 5, s); oval(g, ax + 14, ay + 7, 9, 5, s);
+      oval(g, ax + 7, ay + 9, 10, 10, s);
+    }
+    // huecos: el camino queda despejado con un borde de nieve apilada
+    for (const [hx, hy, hw, hh] of holes) {
+      R(g, hx - 1, hy - 1, hw + 2, hh + 2, '#d6e2ee');
+      g.clearRect(hx, hy, hw, hh);
+    }
+    return { c, ox: 0, oy: 0 };
+  };
+}

@@ -321,10 +321,10 @@ async function views(S) {
   const m = S.clock.minutes;
   await S.fadeOut(0.35);
   S.follow = false;
-  // los tres en el banco mirando a Madrid (Kibu en medio)
-  S.sitAt(S.helen, 106, 70, 'up', -3);
-  S.sitAt(S.pablo, 128, 70, 'up', -3);
-  if (S.kibuBrain.revealed) { S.kibu.resetPose(); S.kibu.place(117, 71, 'up'); S.kibu.setPose('sit', 'up'); S.kibu.sortBias = -3; S.kibu.z = 6; }
+  // los dos en el banco mirando a Madrid y Kibu sentadito en el suelo, al lado de Helen
+  S.sitAt(S.helen, 110, 70, 'up', -3);
+  S.sitAt(S.pablo, 124, 70, 'up', -3);
+  if (S.kibuBrain.revealed) { S.kibu.resetPose(); S.kibu.place(97, 72, 'up'); S.kibu.setPose('sit', 'up'); }
   // encuadre de mirador: skyline arriba, el banco por encima del cuadro de diálogo
   // y sin los marcadores del HUD tapando las vistas
   S.camera.snapTo(117, 52, S.screen);
@@ -354,7 +354,7 @@ async function views(S) {
   } else if (S.flag('cena') || S.clock.minutes >= 21 * 60 + 30) {
     await S.wait(0.6);
     // plano corto de los tres en el banco
-    S.closeUp = { x: 117, y: 50, zoom: 2 };
+    S.closeUp = { x: 112, y: 50, zoom: 2 };
     await S.wait(1.2);
     await S.say('pablo', 'Oye, cosita... ya que estamos aquí arriba, tengo algo para ti.');
     const c = await S.choose('helen', '', ['¿Para mí? ♥', 'Como sea arroz con frijoles, te quiero aún más', 'Mejor en casa, en la cama']);

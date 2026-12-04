@@ -269,6 +269,7 @@ export class PlayScene {
   applyDecor() {
     const on = !!this.state.infinite;
     for (const id of Object.keys(MAPS)) this.getWorld(id).setGroup('navidad', on);
+    for (const m of Object.values(MAPS)) m.snowy = on;
     this.helen.setXmas(on);
     this.pablo.setXmas(on);
   }

@@ -2,7 +2,7 @@
 // saltándose la caché HTTP de GitHub Pages (10 min) para que los cambios lleguen ya;
 // si no hay red, lo guardado en caché (se puede jugar sin conexión).
 // Sube VERSION al publicar cambios grandes.
-const VERSION = 'undia-v15';
+const VERSION = 'undia-v16';
 
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/favicon.png',
