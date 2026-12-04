@@ -1,0 +1,9 @@
+# Material privado de referencia (fotos, plano con la dirección, GDD): NUNCA publicarlo
+guia-referencias/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
+.vercel/

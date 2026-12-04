@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hoja de sprites — Un Día en Nuestra Nueva Vida</title>
+  <style>
+    body { background: #2b2433; color: #f3e6d0; font: 14px ui-monospace, Consolas, monospace; margin: 16px; }
+    canvas { image-rendering: pixelated; background: #e9dcc7; border-radius: 6px; display: block; margin-bottom: 12px; }
+    h1 { font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h1>Hoja de sprites (herramienta de desarrollo) · <a style="color:#f6c453" href="../index.html">volver al juego</a></h1>
+  <canvas id="c"></canvas>
+  <canvas id="k"></canvas>
+  <script type="module">
+    import { getCharacterSprites, FRAME_W, FRAME_H } from '../src/art/characters.js';
+    const Z = Number(new URLSearchParams(location.search).get('zoom') || 6);
+    const draw = (canvas, rows, fw, fh) => {
+      const cols = Math.max(...rows.map((r) => r.length));
+      canvas.width = (cols * (fw + 2) + 4) * Z;
+      canvas.height = (rows.length * (fh + 6) + 4) * Z;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      rows.forEach((frames, row) => frames.forEach((f, i) => {
+        ctx.drawImage(f, (2 + i * (fw + 2)) * Z, (2 + row * (fh + 6)) * Z, f.width * Z, f.height * Z);
+      }));
+    };
+    const human = (id) => {
+      const s = getCharacterSprites(id);
+      const frames = [];
+      for (const d of ['down', 'up', 'left', 'right']) frames.push(...s.walk[d]);
+      frames.push(s.sit.down, s.sit.up, s.sit.left, s.celebrate, s.blink.down, s.lie);
+      return frames;
+    };
+    draw(document.getElementById('c'), [human('helen'), human('pablo')], FRAME_W, FRAME_H);
+    const k = getCharacterSprites('kibu');
+    const rows = [];
+    for (const d of ['down', 'up', 'left', 'right']) rows.push([...k.walk[d], ...k.idle[d], k.sit[d], k.interact[d]]);
+    rows.push([k.celebrate, k.blink.down, k.lie, k.lieAwake, k.portrait]);
+    draw(document.getElementById('k'), rows, 22, 20);
+  </script>
+</body>
+</html>

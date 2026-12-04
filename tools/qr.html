@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR del regalo — Un Día en Nuestra Nueva Vida</title>
+  <style>
+    body { background: #2b2433; color: #f3e6d0; font: 15px ui-monospace, Consolas, monospace; margin: 20px; max-width: 720px; }
+    h1 { font-size: 18px; color: #f6c453; }
+    input { width: 100%; box-sizing: border-box; padding: 8px; font: inherit; border-radius: 6px; border: 1px solid #5a4870; background: #1f1828; color: #fff3c8; }
+    button { margin: 10px 8px 10px 0; padding: 8px 14px; font: inherit; border-radius: 6px; border: 0; background: #f6c453; color: #2a1d2b; cursor: pointer; }
+    canvas { display: block; margin-top: 12px; image-rendering: pixelated; max-width: 100%; border-radius: 8px; }
+    p { color: #cdb9d9; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <h1>Código QR para regalar el juego</h1>
+  <p>Pega la dirección pública del juego (la de Vercel, GitHub Pages o Netlify), genera el QR y descárgalo para imprimirlo en una tarjeta de Navidad. Al escanearlo con la cámara del iPhone se abre el juego directamente.</p>
+  <input id="url" type="url" spellcheck="false">
+  <div>
+    <button id="go">Generar QR</button>
+    <button id="dl">Descargar PNG</button>
+  </div>
+  <canvas id="c"></canvas>
+  <p id="info"></p>
+  <script type="module">
+    import { makeQR, drawQR } from '../src/core/qr.js';
+    const input = document.getElementById('url');
+    const canvas = document.getElementById('c');
+    const info = document.getElementById('info');
+    input.value = location.origin + location.pathname.replace(/tools\/qr\.html$/, '');
+
+    function render() {
+      const url = input.value.trim();
+      let qr;
+      try { qr = makeQR(url); } catch (e) { info.textContent = e.message; return; }
+      const scale = 12;
+      const size = (qr.size + 8) * scale;
+      const caption = 72;
+      canvas.width = size;
+      canvas.height = size + caption;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      drawQR(ctx, qr, 0, 0, scale, '#2a1d2b', '#ffffff');
+      ctx.fillStyle = '#b83a3a';
+      ctx.font = 'bold 22px ui-monospace, Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('Un Día en Nuestra Nueva Vida', size / 2, size + 26);
+      ctx.fillStyle = '#7a5a6a';
+      ctx.font = '18px ui-monospace, Consolas, monospace';
+      ctx.fillText('Para Helen ♥ · ¡Feliz Navidad!', size / 2, size + 54);
+      const local = /^(localhost|127\.|192\.168\.|10\.)/.test(new URL(url, location.href).hostname);
+      info.textContent = `Versión QR ${qr.version} · máscara ${qr.mask}` + (local ? ' · ¡Ojo! Es una dirección local: solo funciona en tu wifi. Usa la URL pública para el regalo.' : '');
+    }
+
+    document.getElementById('go').onclick = render;
+    document.getElementById('dl').onclick = () => {
+      render();
+      const a = document.createElement('a');
+      a.download = 'qr-un-dia-en-nuestra-nueva-vida.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    };
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') render(); });
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Un Día en Nuestra Nueva Vida</title>
+  <meta name="description" content="Un pequeño videojuego hecho con mucho cariño.">
+  <meta name="theme-color" content="#16121c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Nuestra Vida">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/favicon.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+    }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #16121c;
+    }
+    body {
+      position: fixed; inset: 0;
+      touch-action: none; overscroll-behavior: none;
+      -webkit-user-select: none; user-select: none;
+      -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    }
+    #screen {
+      position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+      display: block; touch-action: none; outline: none;
+    }
+    #boot {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      padding: 24px; box-sizing: border-box; text-align: center;
+      color: #f3e6d0; font: 15px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    }
+    #boot code { background: #2a2233; padding: 2px 6px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <canvas id="screen" tabindex="0" aria-label="Juego: Un Día en Nuestra Nueva Vida"></canvas>
+  <div id="boot">Cargando…</div>
+  <script>
+    // Los módulos ES no funcionan abriendo el archivo con doble clic (file://).
+    if (location.protocol === 'file:') {
+      document.getElementById('boot').innerHTML =
+        'Para probar el juego en local abre una terminal en la carpeta del proyecto y ejecuta:<br><br>' +
+        '<code>node tools/serve.mjs</code><br><br>y entra en <code>http://localhost:5173</code>';
+    }
+  </script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
