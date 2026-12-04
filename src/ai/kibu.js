@@ -172,6 +172,7 @@ export class KibuBrain {
       return;
     }
     this.updateBall(dt);
+    if (S.swim) return;   // mientras se bañan, Kibu espera tumbado en el borde
     if (S.director.busy) { if (this.aiWalk) { k.stopWalk(); this.aiWalk = false; } return; }
 
     // Modo sofá: el 2º jugador

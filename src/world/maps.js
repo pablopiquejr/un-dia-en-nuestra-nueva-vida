@@ -26,12 +26,7 @@ export const PISO = {
     }
     out.push({ x: 266, y: 330, r: 50, color: '#fff2d6', i: 0.7 });
   },
-  outside(ctx, cx, cy, view) {
-    ctx.fillStyle = PAL.void;
-    if (cx < 0) ctx.fillRect(0, Math.max(0, 314 - cy), -cx, view.h);
-    if (cx + view.w > WORLD.w) ctx.fillRect(WORLD.w - cx, Math.max(0, 284 - cy), cx + view.w - WORLD.w, view.h);
-    if (cy + view.h > WORLD.h) ctx.fillRect(0, WORLD.h - cy, view.w, cy + view.h - WORLD.h);
-  },
+  outside() { /* alrededor del piso, todo cielo */ },
 };
 
 /** Rellena los márgenes laterales con bandas horizontales (para que el mapa «continúe»). */

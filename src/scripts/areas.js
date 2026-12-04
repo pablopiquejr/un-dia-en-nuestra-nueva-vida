@@ -95,8 +95,10 @@ async function padel(S) {
 async function pool(S) {
   S.helen.dir = 'up';
   if (!(await isOpen(S, 'piscina'))) return;
-  const c = await S.choose('helen', '¡Qué buena pinta tiene el agua!', ['Nadar unos largos', 'Flotar un rato y pensar en nuestras cosas', 'Mejor luego']);
-  if (c === 2) return;
+  const opt = await S.choose('helen', '¡Qué buena pinta tiene el agua!', ['Darnos un baño juntos', 'Nadar unos largos (minijuego)', 'Flotar y pensar en nuestras cosas (minijuego)', 'Mejor luego']);
+  if (opt === 3) return;
+  if (opt === 0) return enterPool(S);
+  const c = opt - 1;
   const r = await S.playMinigame(c === 0 ? 'piscina' : 'flotar');
   if (!r) return;
   if (c === 0) await S.say('pablo', r.stars >= 2 ? '¡Vaya ritmo! Pareces de Las Palmas... ah, que casi.' : 'Yo hice más largos, pero tú los hiciste con más estilo.');
@@ -107,11 +109,79 @@ async function pool(S) {
   }
 }
 
+// ------------------------------------------------------------------ baño libre en la piscina
+// Helen tiene miedo al agua: duda, pero acaba entrando con flotador y solo por la mitad
+// donde hace pie (hasta la corchera). Pablo puede nadar por toda la piscina.
+const POOL = {
+  helen: { x0: 34, x1: 152, y0: 130, y1: 162 },
+  pablo: { x0: 34, x1: 152, y0: 130, y1: 210 },
+};
+
+function changeClothes(S, on) {
+  for (const ch of [S.helen, S.pablo]) ch.setSwimsuit(on);
+}
+
+export async function enterPool(S) {
+  S.pablo.faceTowards(S.helen.x, S.helen.y);
+  await S.say('pablo', '¡Al agua, cosita! Está buenísima.');
+  S.helen.showEmote('sweat', 1.6);
+  await S.say('helen', 'Uy... no sé, Pablo. Ya sabes que me da un poco de miedo nadar.');
+  const c = await S.choose('helen', '', ['Vale... pero solo donde hago pie', 'Mejor me quedo en la orilla mirando', '¿Y si me hundo como una piedra?']);
+  if (c === 1) {
+    await S.say('pablo', 'Venga, que traigo flotador. Rosa. De tu talla. Y no te suelto ni un segundo.');
+    S.helen.showEmote('dots', 1.4);
+    await S.say('helen', '...Vale. Pero si me suelta el flotador, te suelto yo a ti.');
+  } else if (c === 2) {
+    await S.say('pablo', 'Imposible: con este flotador flotaría hasta el Focus. Estás hablando con alguien considerado como mínimo un experto en socorrismo.');
+  } else {
+    await S.say('pablo', 'Trato hecho: tú por la parte que no cubre, hasta la corchera. Y con flotador.');
+  }
+  await S.fadeOut(0.4);
+  await S.title('A cambiarse...', 'bañador, toalla y flotador', 1.4);
+  S.follow = false;
+  changeClothes(S, true);
+  for (const ch of [S.helen, S.pablo]) { ch.stopWalk(); ch.resetPose(); ch.inWater = true; }
+  S.helen.floatie = true;
+  S.helen.place(110, 140, 'down');
+  S.pablo.place(80, 176, 'up');
+  if (S.kibuBrain.revealed) { S.kibu.stopWalk(); S.kibu.resetPose(); S.kibu.place(169, 168, 'left'); S.kibu.setPose('lie'); }
+  S.swim = { helen: POOL.helen, pablo: POOL.pablo, t: 1, warn: 0 };
+  S.camera.follow(S.helen);
+  S.camera.snap(S.screen);
+  await S.fadeIn(0.4);
+  S.sfx('splash');
+  S.helen.showEmote('exclaim', 1.2);
+  await S.say('helen', '¡Ay, qué fría! ...Bueno, vale, se está bien. Pero no me sueltes.');
+  S.objective('Bañaos en la piscina (Helen, donde hace pie) · ve a la escalera para salir');
+  S.toast('Muévete por el agua · la corchera marca dónde cubre', 'heart');
+  S.follow = true;
+}
+
+export async function exitPool(S) {
+  const c = await S.choose('helen', '¿Salimos ya del agua?', ['Sí, que se me arrugan los dedos', 'Un ratito más']);
+  if (c !== 0) return;
+  await S.fadeOut(0.4);
+  S.swim = null;
+  for (const ch of [S.helen, S.pablo]) { ch.stopWalk(); ch.inWater = false; ch.floatie = false; }
+  changeClothes(S, false);
+  S.helen.place(100, 112, 'down');
+  S.pablo.place(118, 112, 'left');
+  if (S.kibuBrain.revealed) { S.kibu.resetPose(); S.kibu.place(84, 112, 'right'); }
+  S.objective('');
+  S.advance(45);
+  await S.fadeIn(0.4);
+  S.helen.showEmote('heart', 1.6);
+  await S.say('helen', '¡Al final me ha encantado! Aunque con flotador, eh.');
+  await S.say('pablo', 'La próxima vez, sin flotador... o con dos. Lo que tú digas, cosita.');
+  if (S.kibuBrain.revealed) { S.kibuBrain.bark('silent'); }
+}
+
 async function loungers(S) {
   const m = S.clock.minutes;
   if (m >= 20 * 60 + 30) { await S.say('helen', 'Ya no da el sol... pero qué tranquila está la urbanización de noche.'); return; }
   await S.fadeOut(0.3);
   S.follow = false;
+  changeClothes(S, true);
   S.helen.stopWalk(); S.helen.place(37, 246, 'down'); S.helen.setPose('sleepy'); S.helen.shadow = false; S.helen.sortBias = 18;
   S.pablo.stopWalk(); S.pablo.place(59, 246, 'down'); S.pablo.setPose('sleepy'); S.pablo.shadow = false; S.pablo.sortBias = 18;
   if (S.kibuBrain.revealed) { S.kibu.place(82, 272, 'down'); S.kibu.setPose('lie'); }
@@ -125,6 +195,7 @@ async function loungers(S) {
   else { S.pablo.showEmote('zzz', 2); await S.say('pablo', 'Me callo. Zzz...'); }
   S.advance(30);
   await S.fadeOut(0.3);
+  changeClothes(S, false);
   S.standUp(S.helen, 59, 270, 'down');
   S.standUp(S.pablo, 75, 274, 'left');
   if (S.kibuBrain.revealed) { S.kibu.resetPose(); S.kibu.place(46, 274, 'right'); }

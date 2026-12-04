@@ -270,6 +270,13 @@ function armpitLines(ctx, def, bob, swing) {
   void swing;
 }
 
+/** Pierna al aire (bañador): piel con un poco de sombra. */
+function bareLeg(ctx, def, x, y, w, h, far = false) {
+  if (h <= 0) return;
+  R(ctx, x, y, w, h, far ? def.colors.d : def.colors.s);
+  R(ctx, x + w - 1, y, 1, h, def.colors.d);
+}
+
 function legsFront(ctx, def, bob, phase) {
   const f = def.front;
   const ground = FRAME_H - 1;
@@ -281,6 +288,7 @@ function legsFront(ctx, def, bob, phase) {
     const shoeTop = foot - 1;
     R(ctx, lx, top, f.lw, shoeTop - top, def.pants.base);
     R(ctx, i === 0 ? lx + f.lw - 1 : lx, top + 2, 1, Math.max(0, shoeTop - top - 2), def.pants.shade);
+    if (def.shortLegs != null) bareLeg(ctx, def, lx, top + def.shortLegs, f.lw, shoeTop - top - def.shortLegs);
     R(ctx, f.shoes[i], shoeTop, f.sw, 2, def.shoes.base);
     R(ctx, f.shoes[i], foot, f.sw, 1, def.shoes.shade);
   });
@@ -295,6 +303,7 @@ function legsSitFront(ctx, def, bob) {
     R(ctx, lx, top, f.lw + 1, 3, def.pants.base);           // muslos hacia la cámara
     R(ctx, lx, top + 2, f.lw + 1, 1, def.pants.shade);
     R(ctx, f.legs[i], top + 3, f.lw, ground - 1 - (top + 3), def.pants.base);
+    if (def.shortLegs != null) bareLeg(ctx, def, f.legs[i], top + 3, f.lw, ground - 1 - (top + 3));
     R(ctx, f.shoes[i], ground - 1, f.sw, 2, def.shoes.base);
     R(ctx, f.shoes[i], ground, f.sw, 1, def.shoes.shade);
   });
@@ -348,6 +357,7 @@ function legsSide(ctx, def, bob, phase) {
     const top = sd.ly + bob;
     const foot = ground - lift;
     R(ctx, lx, top, sd.lw, foot - 1 - top, far ? def.pants.shade : def.pants.base);
+    if (def.shortLegs != null) bareLeg(ctx, def, lx, top + def.shortLegs, sd.lw, foot - 1 - top - def.shortLegs, far);
     R(ctx, lx - 1, foot - 1, sd.lw + 1, 2, far ? def.shoes.shade : def.shoes.base);
     if (!far) R(ctx, lx - 1, foot, sd.lw + 1, 1, def.shoes.shade);
   });
@@ -360,6 +370,7 @@ function legsSitSide(ctx, def, bob) {
   R(ctx, sd.lx - 4, top, sd.lw + 4, 3, def.pants.base);          // muslo horizontal
   R(ctx, sd.lx - 4, top + 2, sd.lw + 4, 1, def.pants.shade);
   R(ctx, sd.lx - 4, top + 3, 3, ground - 1 - (top + 3), def.pants.base); // espinilla
+  if (def.shortLegs != null) bareLeg(ctx, def, sd.lx - 4, top + 3, 3, ground - 1 - (top + 3));
   R(ctx, sd.lx - 6, ground - 1, 5, 2, def.shoes.base);
   R(ctx, sd.lx - 6, ground, 5, 1, def.shoes.shade);
 }
@@ -452,12 +463,36 @@ const cache = new Map();
  *  stand[dir], walk[dir][0..3], sit[dir], interact[dir], celebrate, lie, portrait
  * dir ∈ down | up | left | right
  */
+/** Versión en bañador de un personaje (piscina y tumbonas). */
+function swimDef(base) {
+  const d = Object.create(base);
+  const skin = { base: base.colors.s, shade: base.colors.d, light: base.colors.s };
+  d.front = { ...base.front, sleeve: 0 };
+  d.side = { ...base.side, sleeve: 0 };
+  d.shoes = { base: base.colors.s, shade: base.colors.d };
+  if (base.id === 'helen') {
+    // bañador de una pieza coral (con su collar dorado de siempre)
+    d.shirt = { base: '#ea6f7f', shade: '#c8505f', light: '#f59aa5' };
+    d.pants = { base: '#ea6f7f', shade: '#c8505f' };
+    d.shortLegs = 1;
+  } else {
+    // pecho al aire y bañador azul
+    d.shirt = { ...skin, light: '#f8d6bd' };
+    d.pants = { base: '#2f7fbf', shade: '#24639a' };
+    d.shortLegs = 4;
+    d.detailsFront = () => {};
+    d.detailsBack = () => {};
+  }
+  return d;
+}
+
 export function getCharacterSprites(id, variant = null) {
   if (id === 'kibu') return getKibuSprites();
   const key = variant ? `${id}:${variant}` : id;
   if (cache.has(key)) return cache.get(key);
-  const def = CHARACTER_DEFS[id];
-  const o = { variant };
+  const parts = variant ? variant.split('-') : [];
+  const def = parts.includes('banador') ? swimDef(CHARACTER_DEFS[id]) : CHARACTER_DEFS[id];
+  const o = { variant: parts.find((p) => p !== 'banador') || null };
   const set = { stand: {}, walk: {}, sit: {}, interact: {}, blink: {} };
   for (const view of ['down', 'up', 'left']) {
     set.stand[view] = composeFrame(def, view, 'stand', 0, o);
@@ -480,10 +515,10 @@ export function getCharacterSprites(id, variant = null) {
   // Retrato para los diálogos
   const [pc, pctx] = makeCanvas(def.head.down[0].length, def.head.down.length);
   paint(pctx, def.head.down, { ...def.colors, '.': null }, 0, 0);
-  const marks = variant && def.variants && def.variants[variant] && def.variants[variant].down;
+  const marks = o.variant && def.variants && def.variants[o.variant] && def.variants[o.variant].down;
   if (marks) for (const [x, y, c] of marks) R(pctx, x, y, 1, 1, c);
   set.portrait = pc;
-  set.def = def;
+  set.def = CHARACTER_DEFS[id];
   cache.set(key, set);
   return set;
 }

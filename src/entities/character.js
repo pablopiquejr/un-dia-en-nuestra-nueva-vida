@@ -43,7 +43,19 @@ export class Character {
   /** Cambia de variante de sprites (p. ej. Pablo con tiritas tras el rugby). */
   setVariant(variant) {
     this.variant = variant || null;
-    this.sprites = getCharacterSprites(this.id, this.variant);
+    this.applySprites();
+  }
+
+  /** Ponerse o quitarse el bañador (piscina y tumbonas). */
+  setSwimsuit(on) {
+    if (this.id === 'kibu') return;
+    this.swimsuit = !!on;
+    this.applySprites();
+  }
+
+  applySprites() {
+    const name = [this.variant, this.swimsuit ? 'banador' : null].filter(Boolean).join('-') || null;
+    this.sprites = getCharacterSprites(this.id, name);
   }
 
   hitbox(x = this.x, y = this.y) {
@@ -195,18 +207,50 @@ export class Character {
     if (this.pose === 'lie' || this.pose === 'lieAwake') return { x: this.x, y: this.y - (s.lieUsesAnchor ? 10 : 12) - this.z };
     const top = s.headTop ?? (this.id === 'helen' ? 30 : 33);
     const sitDrop = this.pose === 'sit' ? (s.sitDrop ?? 4) : 0;
-    return { x: this.x, y: this.y - top - this.z + sitDrop };
+    const water = this.inWater ? 9 : 0;
+    return { x: this.x, y: this.y - top - this.z + sitDrop + water };
   }
 
   draw(ctx, camX, camY) {
     if (!this.visible) return;
     const img = this.currentSprite();
     const p = this.spritePos();
+    if (this.inWater) { this.drawInWater(ctx, img, p, camX, camY); return; }
     ctx.drawImage(img, Math.round(p.x - camX + this.offsetX), Math.round(p.y - camY + this.offsetY));
   }
 
+  /** En el agua: solo asoma de cintura para arriba, con ondas (y flotador si lo lleva). */
+  drawInWater(ctx, img, p, camX, camY) {
+    const t = this.animT + this.idleT;
+    const bob = Math.round(Math.sin(this.idleT * 2.4) * 1);
+    const keep = img.height - 15;                       // filas visibles del sprite
+    const x = Math.round(p.x - camX), wl = Math.round(this.y - camY - 6);   // línea del agua
+    ctx.drawImage(img, 0, 0, img.width, keep, x, wl - keep + bob, img.width, keep);
+    // ondas alrededor
+    const cx = Math.round(this.x - camX);
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    const spread = this.moving ? 9 + (Math.floor(t * 3) % 2) : 8;
+    ctx.fillRect(cx - spread, wl + bob, spread * 2, 1);
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.fillRect(cx - spread - 2, wl + 2 + bob, 4, 1);
+    ctx.fillRect(cx + spread - 2, wl + 2 + bob, 4, 1);
+    if (this.floatie) {
+      // flotador rosa y blanco a la altura de la cintura
+      const fy = wl - 3 + bob;
+      ctx.fillStyle = '#2a1d2b';
+      ctx.fillRect(cx - 10, fy - 1, 20, 6);
+      ctx.fillRect(cx - 11, fy, 22, 4);
+      for (let i = -10; i < 10; i++) {
+        ctx.fillStyle = (Math.floor((i + 10) / 4) % 2) ? '#ffffff' : '#f2789a';
+        ctx.fillRect(cx + i, fy, 1, 4);
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.fillRect(cx - 7, fy, 5, 1);
+    }
+  }
+
   drawShadow(ctx, camX, camY) {
-    if (!this.visible || !this.shadow || this.pose === 'lie' || this.pose === 'lieAwake') return;
+    if (!this.visible || !this.shadow || this.inWater || this.pose === 'lie' || this.pose === 'lieAwake') return;
     const base = this.sprites.shadowW || 12;
     const w = this.z > 2 ? base - 4 : base;
     ctx.fillStyle = 'rgba(42,29,43,0.22)';

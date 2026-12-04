@@ -243,12 +243,7 @@ function landing(ctx) {
 export function bakeHouse() {
   const [c, ctx] = makeCanvas(WORLD.w, WORLD.h);
 
-  // Masa del edificio (oscuro) y huecos de cielo transparentes
-  R(ctx, 0, 0, WORLD.w, WORLD.h, PAL.void);
-  ctx.clearRect(0, 0, WORLD.w, 45);
-  ctx.clearRect(0, 0, 72, 186);
-  ctx.clearRect(271, 0, WORLD.w - 271, 284);
-  ctx.clearRect(0, 186, 24, 128);
+  // Fuera del piso solo se ve cielo (el fondo transparente deja ver el cielo de Madrid)
 
   // --- Terraza ---
   tileFloor(ctx, 72, 59, 196, 119, 16, PAL.terr1, PAL.terr2, PAL.terrGap, 5, '#cbbba3');

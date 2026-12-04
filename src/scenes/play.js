@@ -94,6 +94,7 @@ export class PlayScene {
     this.dirty = false;
     this.turnCount = 0;
     this.wasInside = null;
+    this.swim = null;        // baño libre en la piscina (ver scripts/areas.js)
 
     this.dialogue.topWhen = () => {
       const cam = this.camera.view();
@@ -206,9 +207,11 @@ export class PlayScene {
     this.hud.clear();
     this.lighting.clearOverride();
     this.particles.clear();
+    this.swim = null;
     for (const ch of this.cast) {
       ch.stopWalk();
       ch.resetPose();
+      ch.inWater = false; ch.floatie = false; ch.setSwimsuit(false);
       ch.emote = null; ch.bubble = null; ch.visible = true;
     }
     this.kibu.visible = this.kibuBrain.revealed;
@@ -690,6 +693,7 @@ export class PlayScene {
     else if (!this.helen.walk) this.helen.moving = false;
     if (!canControl) this.hotspot = null;
 
+    if (this.swim) this.updateSwim(dt);
     this.brain.update(dt);
     this.kibuBrain.update(dt);
     const ball = this.kibuBrain.ballEffect();
@@ -760,7 +764,18 @@ export class PlayScene {
     const ax = ctrl.axis;
     const h = this.helen;
     if (h.pose === 'sit' || h.pose === 'sleepy') h.resetPose();
-    if (ax.mag > 0) {
+    if (this.swim && ax.mag > 0) {
+      // en el agua: más despacio y solo por la zona donde hace pie
+      const r = this.swim.helen;
+      const sp = CONFIG.WALK_SPEED * 0.6 * ax.mag;
+      const nx = h.x + ax.x * sp * dt, ny = h.y + ax.y * sp * dt;
+      h.x = clamp(nx, r.x0, r.x1);
+      h.y = clamp(ny, r.y0, r.y1);
+      if (ny > r.y1 + 0.5 && this.swim.warn <= 0) { this.swim.warn = 5; h.say('¡Por ahí no, que cubre!', 2); h.showEmote('sweat', 1.4); }
+      h.setDirFromVector(ax.x, ax.y);
+      h.moving = true;
+      h.animRate = 0.7;
+    } else if (ax.mag > 0) {
       const speed = (ctrl.down('run') ? CONFIG.RUN_SPEED : CONFIG.WALK_SPEED) * ax.mag;
       this.world.moveBody(h, ax.x * speed * dt, ax.y * speed * dt);
       h.setDirFromVector(ax.x, ax.y);
@@ -780,6 +795,23 @@ export class PlayScene {
       h.setPose('interact');
       this.later(0.32, () => { if (h.pose === 'interact') h.setPose(null); });
       this.director.run(() => hs.run(this));
+    }
+  }
+
+  /** Baño libre: Pablo nada por toda la piscina; Helen, con flotador, solo donde hace pie. */
+  updateSwim(dt) {
+    const w = this.swim, p = this.pablo;
+    w.warn -= dt;
+    if (this.director.busy) return;
+    w.t -= dt;
+    if (!p.walk && w.t <= 0) {
+      const r = w.pablo;
+      w.t = 1 + Math.random() * 2.5;
+      p.walkTo([{ x: r.x0 + Math.random() * (r.x1 - r.x0), y: r.y0 + Math.random() * (r.y1 - r.y0) }], 32);
+      if (Math.random() < 0.3 && !p.bubble) {
+        const lines = ['¡Qué buena está el agua!', '¡Mira, hago el muerto!', 'Cosita, ¿vienes a lo hondo? ...Vale, vale, no.', '¡Soy un tiburón! Tururú...', 'Este flotador te queda genial.'];
+        p.say(lines[Math.floor(Math.random() * lines.length)], 2.6);
+      }
     }
   }
 

@@ -4,7 +4,7 @@
 import { runBreakfast, runLunch, runDinner, helenHogsTheBed } from '../scripts/day.js';
 import { runEpilogue } from '../scripts/epilogue.js';
 import { talkToPablo, hyperfocus } from '../scripts/talk.js';
-import { elevator, AREA_SPOTS } from '../scripts/areas.js';
+import { elevator, AREA_SPOTS, exitPool } from '../scripts/areas.js';
 import { kibuInteract } from '../scripts/kibu.js';
 import { SPOTS } from '../world/layout.js';
 
@@ -298,7 +298,9 @@ async function sunbathe(S) {
     return;
   }
   await S.fadeOut(0.3);
+  await S.title('A ponerse el bañador...', null, 1.1);
   S.follow = false;
+  S.helen.setSwimsuit(true); S.pablo.setSwimsuit(true);
   S.helen.stopWalk(); S.helen.place(111, 116, 'down'); S.helen.setPose('sleepy'); S.helen.shadow = false; S.helen.sortBias = 18;
   S.pablo.stopWalk(); S.pablo.place(133, 116, 'down'); S.pablo.setPose('sleepy'); S.pablo.shadow = false; S.pablo.sortBias = 18;
   kibuRests(S, 122, 150, 'lie');
@@ -308,6 +310,7 @@ async function sunbathe(S) {
   await S.say('pablo', '¿Casi? Aquí tenemos tumbona premium y camarero experto. Yo.');
   S.advance(60);
   await S.fadeOut(0.3);
+  S.helen.setSwimsuit(false); S.pablo.setSwimsuit(false);
   S.standUp(S.helen, 122, 142, 'down');
   S.standUp(S.pablo, 140, 146, 'left');
   kibuUp(S, 108, 150);
@@ -451,6 +454,12 @@ const DAY_SPOTS = [
 
 export function hotspotsFor(S) {
   const out = [];
+  if (S.swim) {
+    out.push({ id: 'salirAgua', x: 151, y: 132, ay: 112, label: 'Salir del agua', r: 20, run: exitPool });
+    const p = S.pablo;
+    out.push({ id: 'pablo', x: p.x, y: p.y - 2, ay: p.y - 30, label: 'Hablar con Pablo', r: 18, run: (s) => s.say('pablo', '¡Mira cómo buceo! ...Bueno, cómo hago que buceo.') });
+    return out;
+  }
   if (S.mapId !== 'piso') {
     for (const h of AREA_SPOTS[S.mapId] || []) if (!h.when || h.when(S)) out.push(h);
   } else if (S.state.chapter === 'dia') {

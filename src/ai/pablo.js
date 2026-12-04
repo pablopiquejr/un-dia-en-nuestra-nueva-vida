@@ -161,6 +161,7 @@ export class PabloBrain {
   // ------------------------------------------------------------------ bucle
   update(dt) {
     const S = this.S, p = this.p;
+    if (S.swim) return;   // en la piscina lo mueve la escena (puede ir por toda la piscina)
     const scripted = !S.follow || S.director.busy;
     if (scripted) {
       if (!this.paused) {
