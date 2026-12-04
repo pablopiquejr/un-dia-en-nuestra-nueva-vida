@@ -6,6 +6,7 @@ import { CocinaGame } from './cocina.js';
 import { ArcadeGame } from './arcade.js';
 import { CineGame } from './cine.js';
 import { CoworkingGame } from './coworking.js';
+import { SolGame } from './sol.js';
 
 export const MINIGAMES = {
   padel: { name: 'Pádel', make: (S) => new PadelGame(S) },
@@ -16,4 +17,5 @@ export const MINIGAMES = {
   arcade: { name: 'PC · carreras', make: (S) => new ArcadeGame(S) },
   cine: { name: 'Cine (doble sesión)', make: (S) => new CineGame(S) },
   coworking: { name: 'Coworking', make: (S) => new CoworkingGame(S) },
+  sol: { name: 'Tomar el sol (terraza)', make: (S) => new SolGame(S) },
 };

@@ -71,7 +71,7 @@ En móvil, mientras se juega hay joystick y botón **A** (se pueden cambiar de l
 
 Pádel · Piscina (vóley acuático donde no cubre o flotar con recuerdos mientras Pablo la sujeta; Helen siempre con flotador) · Gimnasio (ritmo) · Cocina (congrí) ·
 PC de Pablo (carreras con volante) · Cine (doble sesión: Los juegos del hambre y Fight Club) ·
-Coworking (cláusulas de compliance). Empiezan suaves, se aceleran durante la partida y arrancan un
+Coworking (cláusulas de compliance) · Tomar el sol en la terraza (rompeladrillos de rayos: Pablo se pone moreno el resto del día y Helen, roja). Empiezan suaves, se aceleran durante la partida y arrancan un
 poco más difíciles cada vez que se repiten. Las mejores marcas se guardan.
 
 ### Música

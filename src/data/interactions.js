@@ -302,6 +302,9 @@ async function sunbathe(S) {
     await S.say('helen', m >= 19 * 60 ? 'Ya no da el sol... pero qué bonita está la terraza con las lucecitas.' : 'Todavía es muy temprano para tomar el sol.');
     return;
   }
+  const how = await S.choose('helen', '¿Tomamos el sol?', ['Tumbarnos un rato tranquilos', 'Ponernos morenos a fondo (minijuego)', 'Mejor luego']);
+  if (how === 2) return;
+  if (how === 1) return sunGame(S);
   await S.fadeOut(0.3);
   await S.title('A ponerse el bañador...', null, 1.1);
   S.follow = false;
@@ -321,6 +324,26 @@ async function sunbathe(S) {
   kibuUp(S, 108, 150);
   S.follow = true;
   await S.fadeIn(0.3);
+}
+
+/** Minijuego de tomar el sol: Pablo coge color para todo el día; Helen se queda roja. */
+async function sunGame(S) {
+  await S.say('pablo', 'Operación moreno: hoy salgo de esta terraza como un socorrista de Las Palmas.');
+  await S.say('helen', '¿Y la crema? ...Bah, si yo nunca me quemo.');
+  S.pablo.showEmote('sweat', 1.2);
+  S.helen.setSwimsuit(true); S.pablo.setSwimsuit(true);
+  const r = await S.playMinigame('sol');
+  S.helen.setSwimsuit(false); S.pablo.setSwimsuit(false);
+  if (!r) return;
+  // Pablo: moreno el resto del día · Helen: roja un par de horas y después, nada
+  S.flag('moreno', true);
+  S.flag('rojaHasta', S.clock.minutes + 120);
+  S.applyTones();
+  S.helen.showEmote('anger', 1.6);
+  await S.say('helen', '¡Pablo! ¡Estoy roja como una gamba!');
+  S.pablo.showEmote('heart', 1.2);
+  await S.say('pablo', 'Y yo moreno de anuncio. Estás hablando con alguien considerado como mínimo un experto en broncearse.');
+  await S.say('helen', 'Encima mañana estaré igual de blanca que siempre... ¡qué injusticia!');
 }
 
 async function bbq(S) {

@@ -293,7 +293,8 @@ export class SuperTripOverlay extends Overlay {
     ctx.drawImage(hs.walk[dir][(fr + 2) % 4], Math.round(x + (dir === 'right' ? -16 : 16)), ground - 34);
     if (bags) {
       const sway = fr % 2;
-      for (const [bx, c] of [[x + 6, '#f3f1ec'], [x + 16, '#f6c453'], [x + (dir === 'right' ? -8 : 24), '#e8473b']]) {
+      const list = [[x + 6, '#f3f1ec'], [x + 16, '#f6c453'], [x + (dir === 'right' ? -8 : 24), '#e8473b']];
+      for (const [bx, c] of list.slice(3 - Math.min(3, bags === true ? 3 : bags))) {
         R(ctx, Math.round(bx) - 1, ground - 18 + sway, 8, 9, PAL.ink);
         R(ctx, Math.round(bx), ground - 17 + sway, 6, 7, c);
         R(ctx, Math.round(bx) + 1, ground - 20 + sway, 4, 2, PAL.ink);
@@ -338,8 +339,25 @@ export class SuperTripOverlay extends Overlay {
     const ground = y + h - 10;
     R(ctx, x, y + Math.round(h * 0.45), w, h, '#6b6b74');
     for (let k = x + 10; k < x + w; k += 46) R(ctx, k, y + Math.round(h * 0.45) + 6, 2, ground - y - Math.round(h * 0.45) - 6, '#e8e8ec');
-    // el Focus ST-Line azul oscuro, de lado, con el maletero abierto
     const cx = x + Math.round(w * 0.22), cy = ground - 24;
+    const colors = ['#f3f1ec', '#f6c453', '#e8473b'];
+    // las bolsas entran una a una por el maletero (se dibujan antes que el coche:
+    // al llegar a la carrocería «desaparecen» dentro)
+    const arrive = 2.2;
+    const k = Math.min(1, t / arrive);
+    const px = x + w - 30 + (cx + 92 - (x + w - 30)) * k;
+    let carried = 3;
+    for (let i = 0; i < 3; i++) {
+      const t0 = arrive + 0.15 + i * 0.5, q = (t - t0) / 0.45;
+      if (q < 0) continue;
+      carried--;
+      if (q >= 1) continue;
+      const sx = px + 6 + i * 6, sy = ground - 18;
+      const ex = cx + 70, ey = cy + 8;
+      const bx = Math.round(sx + (ex - sx) * q), by = Math.round(sy + (ey - sy) * q - Math.sin(q * Math.PI) * 14);
+      R(ctx, bx - 1, by - 1, 8, 9, PAL.ink); R(ctx, bx, by, 6, 7, colors[i]);
+    }
+    // el Focus ST-Line azul oscuro, de lado
     R(ctx, cx - 1, cy + 5, 82, 15, PAL.ink);
     R(ctx, cx, cy + 6, 80, 13, '#203a6b');
     R(ctx, cx + 16, cy - 6, 44, 13, PAL.ink);
@@ -348,15 +366,15 @@ export class SuperTripOverlay extends Overlay {
     R(ctx, cx, cy + 12, 80, 1, '#36579a');
     R(ctx, cx + 75, cy + 8, 4, 3, '#ff5a5a');
     for (const wx of [cx + 14, cx + 62]) { R(ctx, wx - 7, cy + 15, 14, 9, PAL.ink); R(ctx, wx - 4, cy + 17, 8, 5, '#9aa0ab'); }
-    // portón del maletero abierto (atrás, a la derecha)
-    R(ctx, cx + 70, cy - 14, 4, 20, PAL.ink); R(ctx, cx + 71, cy - 13, 2, 18, '#203a6b');
-    const loaded = Math.max(0, Math.min(3, Math.floor((t - 2.2) / 0.5)));
-    const colors = ['#f3f1ec', '#f6c453', '#e8473b'];
-    for (let i = 0; i < loaded; i++) { R(ctx, cx + 60 + i * 4, cy + 1 - (i % 2) * 2, 6, 8, PAL.ink); R(ctx, cx + 61 + i * 4, cy + 2 - (i % 2) * 2, 4, 6, colors[i]); }
-    // vuelven con las bolsas hasta el coche
-    const k = Math.min(1, t / 2.2);
-    const px = x + w - 30 + (cx + 92 - (x + w - 30)) * k;
-    this.walkers(ctx, px, ground, t, 'left', loaded < 3);
-    if (loaded >= 3) Font.draw(ctx, '♥', cx + 70, cy - 26 + Math.round(Math.sin(t * 4) * 2), '#e0475b', { align: 'center' });
+    const done = t > arrive + 1.8;
+    if (!done) {
+      // portón del maletero abierto, con el hueco oscuro del maletero
+      R(ctx, cx + 62, cy + 4, 16, 4, '#1a2a4a');
+      R(ctx, cx + 70, cy - 14, 4, 20, PAL.ink); R(ctx, cx + 71, cy - 13, 2, 18, '#203a6b');
+    } else {
+      R(ctx, cx + 60, cy - 6, 18, 12, PAL.ink); R(ctx, cx + 61, cy - 5, 16, 11, '#203a6b');   // portón cerrado
+    }
+    this.walkers(ctx, px, ground, k < 1 ? t : 0, 'left', carried);
+    if (done) Font.draw(ctx, '♥', cx + 70, cy - 22 + Math.round(Math.sin(t * 4) * 2), '#e0475b', { align: 'center' });
   }
 }

@@ -2,7 +2,7 @@
 // saltándose la caché HTTP de GitHub Pages (10 min) para que los cambios lleguen ya;
 // si no hay red, lo guardado en caché (se puede jugar sin conexión).
 // Sube VERSION al publicar cambios grandes.
-const VERSION = 'undia-v10';
+const VERSION = 'undia-v11';
 
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/favicon.png',
@@ -16,14 +16,14 @@ const SHELL = [
   './src/minigames/arcade.js', './src/minigames/base.js', './src/minigames/cine.js',
   './src/minigames/cocina.js', './src/minigames/coworking.js', './src/minigames/gimnasio.js',
   './src/minigames/index.js', './src/minigames/padel.js', './src/minigames/piscina.js',
-  './src/scenes/letter.js', './src/scenes/play.js', './src/scenes/title.js', './src/scripts/areas.js',
-  './src/scripts/day.js', './src/scripts/epilogue.js', './src/scripts/kibu.js', './src/scripts/prologue.js',
-  './src/scripts/talk.js', './src/systems/clock.js', './src/systems/dialogue.js',
-  './src/systems/director.js', './src/systems/lighting.js', './src/systems/particles.js', './src/ui/hud.js',
-  './src/ui/icons.js', './src/ui/install.js', './src/ui/menu.js', './src/ui/screens.js',
-  './src/ui/settings.js', './src/ui/share.js', './src/ui/touch.js', './src/world/camera.js',
-  './src/world/layout.js', './src/world/maps.js', './src/world/nav.js', './src/world/objects.js',
-  './src/world/world.js',
+  './src/minigames/sol.js', './src/scenes/letter.js', './src/scenes/play.js', './src/scenes/title.js',
+  './src/scripts/areas.js', './src/scripts/day.js', './src/scripts/epilogue.js', './src/scripts/kibu.js',
+  './src/scripts/prologue.js', './src/scripts/talk.js', './src/systems/clock.js',
+  './src/systems/dialogue.js', './src/systems/director.js', './src/systems/lighting.js',
+  './src/systems/particles.js', './src/ui/hud.js', './src/ui/icons.js', './src/ui/install.js',
+  './src/ui/menu.js', './src/ui/screens.js', './src/ui/settings.js', './src/ui/share.js',
+  './src/ui/touch.js', './src/world/camera.js', './src/world/layout.js', './src/world/maps.js',
+  './src/world/nav.js', './src/world/objects.js', './src/world/world.js',
 ];
 
 self.addEventListener('install', (event) => {

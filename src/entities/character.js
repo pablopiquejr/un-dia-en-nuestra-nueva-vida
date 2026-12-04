@@ -53,8 +53,15 @@ export class Character {
     this.applySprites();
   }
 
+  /** Tono de piel tras el sol: 'moreno' | 'roja' | null. */
+  setTone(tone) {
+    if ((this.tone || null) === (tone || null) || this.id === 'kibu') return;
+    this.tone = tone || null;
+    this.applySprites();
+  }
+
   applySprites() {
-    const name = [this.variant, this.swimsuit ? 'banador' : null].filter(Boolean).join('-') || null;
+    const name = [this.variant, this.tone, this.swimsuit ? 'banador' : null].filter(Boolean).join('-') || null;
     this.sprites = getCharacterSprites(this.id, name);
   }
 

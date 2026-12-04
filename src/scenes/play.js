@@ -106,6 +106,7 @@ export class PlayScene {
     };
 
     this.clock.on('change', (m) => {
+      this.applyTones();
       this.world.minutes = m;
       this.piso.minutes = m;
       this.state.minutes = m;
@@ -215,6 +216,7 @@ export class PlayScene {
       ch.emote = null; ch.bubble = null; ch.visible = true;
     }
     this.kibu.visible = this.kibuBrain.revealed;
+    this.applyTones();
     this.kibuBrain.ball = null;
     this.brain.reset();
     this.camera.follow(this.helen);
@@ -468,6 +470,13 @@ export class PlayScene {
     this.dirty = true;
     this.save(true);
     return true;
+  }
+
+  /** Tras tomar el sol: Pablo moreno el resto del día; Helen roja un par de horas (y luego nada). */
+  applyTones() {
+    const f = this.state.flags;
+    this.pablo.setTone(f.moreno ? 'moreno' : null);
+    this.helen.setTone(f.rojaHasta && this.clock.minutes < f.rojaHasta ? 'roja' : null);
   }
 
   // ----------------------------------------------------- ganchos de la IA de Pablo

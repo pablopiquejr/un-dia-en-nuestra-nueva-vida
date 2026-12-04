@@ -270,6 +270,21 @@ function armpitLines(ctx, def, bob, swing) {
   void swing;
 }
 
+/** Parte de arriba del bikini (una franja a la altura del pecho). */
+function bikiniTop(ctx, def, view, bob) {
+  const b = def.bikini;
+  if (view === 'left') {
+    const [x, y] = def.side.torso;
+    R(ctx, x, y + bob + 2, def.side.torso[2], 2, b.base);
+    R(ctx, x, y + bob + 3, def.side.torso[2], 1, b.shade);
+  } else {
+    const [x, y, w] = def.front.torso;
+    R(ctx, x, y + bob + 2, w, 2, b.base);
+    R(ctx, x, y + bob + 3, w, 1, b.shade);
+    if (view === 'down') { R(ctx, x + Math.floor(w / 2), y + bob + 2, 1, 2, b.shade); R(ctx, x + 1, y + bob + 1, 1, 1, b.base); R(ctx, x + w - 2, y + bob + 1, 1, 1, b.base); }
+  }
+}
+
 /** Pierna al aire (bañador): piel con un poco de sombra. */
 function bareLeg(ctx, def, x, y, w, h, far = false) {
   if (h <= 0) return;
@@ -416,6 +431,7 @@ function composeFrame(def, view, pose, phase = 0, opts = {}) {
     torsoSide(bctx, def, bob);
     autoOutline(body, O);
     ctx.drawImage(body, 0, 0);
+    if (def.bikini) bikiniTop(ctx, def, view, bob);
     if (reach) armSideReach(ctx, def, bob);
     else armSide(ctx, def, bob, sit ? -1 : swing);
   } else {
@@ -438,6 +454,7 @@ function composeFrame(def, view, pose, phase = 0, opts = {}) {
     if (pose !== 'celebrate') armpitLines(bctx, def, bob, swing);
     if (view === 'down') paintHairBack(ctx, def, sit ? def.sitDrop : walkBob);
     ctx.drawImage(body, 0, 0);
+    if (def.bikini) bikiniTop(ctx, def, view, bob);
     if (view === 'down') def.detailsFront(ctx, def, bob);
     else def.detailsBack(ctx, def, bob);
     if (reach && view === 'down') {
@@ -464,6 +481,17 @@ const cache = new Map();
  * dir ∈ down | up | left | right
  */
 /** Versión en bañador de un personaje (piscina y tumbonas). */
+/** Tono de piel tras tomar el sol: «moreno» (Pablo) o «roja» (Helen, quemada). */
+const TONES = {
+  moreno: { s: '#dca27c', d: '#bf8560' },
+  roja: { s: '#f6ad9d', d: '#e2867a', p: '#f07a7a' },
+};
+function toneDef(base, tone) {
+  const d = Object.create(base);
+  d.colors = { ...base.colors, ...TONES[tone] };
+  return d;
+}
+
 function swimDef(base) {
   const d = Object.create(base);
   const skin = { base: base.colors.s, shade: base.colors.d, light: base.colors.s };
@@ -471,14 +499,15 @@ function swimDef(base) {
   d.side = { ...base.side, sleeve: 0 };
   d.shoes = { base: base.colors.s, shade: base.colors.d };
   if (base.id === 'helen') {
-    // bañador de una pieza coral (con su collar dorado de siempre)
-    d.shirt = { base: '#ea6f7f', shade: '#c8505f', light: '#f59aa5' };
-    d.pants = { base: '#ea6f7f', shade: '#c8505f' };
-    d.shortLegs = 1;
+    // bikini azul (con su collar dorado de siempre)
+    d.shirt = { ...skin, light: base.colors.s };
+    d.bikini = { base: '#2f6fd0', shade: '#1f4f9a' };
+    d.pants = { base: '#2f6fd0', shade: '#1f4f9a' };
+    d.shortLegs = 2;
   } else {
-    // pecho al aire y bañador azul
+    // pecho al aire y bañador amarillo fosforito
     d.shirt = { ...skin, light: '#f8d6bd' };
-    d.pants = { base: '#2f7fbf', shade: '#24639a' };
+    d.pants = { base: '#e4f21c', shade: '#b9c510' };
     d.shortLegs = 4;
     d.detailsFront = () => {};
     d.detailsBack = () => {};
@@ -491,8 +520,11 @@ export function getCharacterSprites(id, variant = null) {
   const key = variant ? `${id}:${variant}` : id;
   if (cache.has(key)) return cache.get(key);
   const parts = variant ? variant.split('-') : [];
-  const def = parts.includes('banador') ? swimDef(CHARACTER_DEFS[id]) : CHARACTER_DEFS[id];
-  const o = { variant: parts.find((p) => p !== 'banador') || null };
+  let def = CHARACTER_DEFS[id];
+  const tone = parts.find((p) => TONES[p]);
+  if (tone) def = toneDef(def, tone);
+  if (parts.includes('banador')) def = swimDef(def);
+  const o = { variant: parts.find((p) => p !== 'banador' && !TONES[p]) || null };
   const set = { stand: {}, walk: {}, sit: {}, interact: {}, blink: {} };
   for (const view of ['down', 'up', 'left']) {
     set.stand[view] = composeFrame(def, view, 'stand', 0, o);
